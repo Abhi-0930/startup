@@ -1,13 +1,5 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import React from "react";
-
-declare global {
-  namespace JSX {
-    interface IntrinsicElements {
-      'lord-icon': any;
-    }
-  }
-}
 
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -111,12 +103,13 @@ export const metadata: Metadata = {
     ],
   },
   manifest: "/manifest.json",
+};
+
+export const viewport: Viewport = {
   themeColor: "#ffffff",
-  viewport: {
-    width: "device-width",
-    initialScale: 1,
-    maximumScale: 5,
-  },
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
 };
 
 export default function RootLayout({
@@ -144,13 +137,6 @@ export default function RootLayout({
                   "url": "https://codeloom.in",
                   "name": "Code Loom",
                   "description": "Premium Digital Product & AI Engineering Agency",
-                  "potentialAction": [
-                    {
-                      "@type": "SearchAction",
-                      "target": "https://codeloom.in/search?q={search_term_string}",
-                      "query-input": "required name=search_term_string"
-                    }
-                  ],
                   "inLanguage": "en-US"
                 },
                 {
@@ -175,8 +161,7 @@ export default function RootLayout({
                     "https://x.com/codeloom_in",
                     "https://github.com/codeloom-in",
                     "https://www.linkedin.com/company/codeloom-in",
-                    "https://www.instagram.com/codeloom.in/",
-                    "https://wa.me/916302160783"
+                    "https://www.instagram.com/codeloom.in/"
                   ],
                   "priceRange": "$$$"
                 },
@@ -195,13 +180,13 @@ export default function RootLayout({
                       "@type": "SiteNavigationElement",
                       "position": 2,
                       "name": "Services",
-                      "url": "https://codeloom.in#services"
+                      "url": "https://codeloom.in/#services"
                     },
                     {
                       "@type": "SiteNavigationElement",
                       "position": 3,
                       "name": "Projects",
-                      "url": "https://codeloom.in#work"
+                      "url": "https://codeloom.in/#work"
                     },
                     {
                       "@type": "SiteNavigationElement",
