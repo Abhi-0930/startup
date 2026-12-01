@@ -1,14 +1,10 @@
 "use client";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Skeleton } from "@/components/ui/Skeleton";
 import { 
-  Layout, 
-  Zap, 
   Layers, 
-  PenTool, 
   ChevronDown, 
   ArrowRight,
   Code,
@@ -65,80 +61,11 @@ const services = [
 
 export default function Services() {
   const [activeTab, setActiveTab] = useState<number | null>(1); // Default to Web Development
-  const [isLoading, setIsLoading] = useState(true);
-  const [mediaLoaded, setMediaLoaded] = useState(false);
-  const [minTimeElapsed, setMinTimeElapsed] = useState(false);
-  const imgRef = useRef<HTMLImageElement>(null);
-
-  useEffect(() => {
-    // 200ms minimum threshold to prevent flicker
-    const timer = setTimeout(() => setMinTimeElapsed(true), 200);
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    // Proactive check for cached image
-    if (imgRef.current?.complete) {
-      setMediaLoaded(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (mediaLoaded && minTimeElapsed) {
-      setIsLoading(false);
-    }
-  }, [mediaLoaded, minTimeElapsed]);
 
   return (
-    <section className="pt-12 pb-12 md:pt-16 md:pb-20 -mt-8 md:-mt-14 bg-white overflow-hidden">
+    <section id="services" className="pt-12 pb-12 md:pt-16 md:pb-20 -mt-8 md:-mt-14 bg-white overflow-hidden scroll-mt-24">
       <div className="max-w-[1000px] mx-auto px-6 md:px-12">
-        <AnimatePresence mode="wait">
-          {isLoading ? (
-            <motion.div 
-              key="services-skeleton"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="w-full"
-            >
-              {/* Header Skeleton */}
-              <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-20 md:mb-28 gap-10">
-                <div className="max-w-3xl space-y-6">
-                  <Skeleton className="h-4 w-24" />
-                  <div className="space-y-4">
-                    <Skeleton className="h-10 md:h-12 w-[280px] md:w-[450px]" />
-                    <Skeleton className="h-10 md:h-12 w-[200px] md:w-[350px]" />
-                  </div>
-                </div>
-                <Skeleton className="h-14 w-[240px] rounded-full" />
-              </div>
-
-              {/* Grid Skeleton */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-32 items-start">
-                <div className="space-y-4">
-                  {[1, 2, 3, 4, 5, 6].map((i) => (
-                    <Skeleton key={i} className="h-16 md:h-20 w-full rounded-[32px]" />
-                  ))}
-                </div>
-                <Skeleton className="hidden lg:block aspect-[4/5] w-full rounded-[48px]" />
-              </div>
-
-              {/* Hidden preloader for first service image */}
-              <div className="hidden" aria-hidden="true">
-                <img 
-                  ref={imgRef}
-                  src={services[0].imageSrc} 
-                  onLoad={() => setMediaLoaded(true)} 
-                />
-              </div>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="services-content"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5 }}
-            >
+        <div>
               <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 md:mb-16 gap-10">
                 <div className="max-w-3xl">
                   <div className="flex items-center gap-3 mb-6">
@@ -214,18 +141,6 @@ export default function Services() {
                 </div>
 
                 <div className="relative mt-12 lg:mt-0 hidden lg:flex group items-center justify-center h-full min-h-[500px]">
-                  <div className="hidden" aria-hidden="true">
-                    {services.map((service) => (
-                      <Image 
-                        key={`preload-${service.id}`}
-                        src={service.imageSrc}
-                        alt="preload"
-                        width={1}
-                        height={1}
-                        priority={true}
-                      />
-                    ))}
-                  </div>
 
                   <div className="relative w-full aspect-[4/5] sm:aspect-[4/3] rounded-[48px] md:rounded-[60px] overflow-hidden shadow-[0_40px_100px_rgba(0,0,0,0.1)] border border-neutral-100 ring-1 ring-black/5 bg-neutral-50">
                      <AnimatePresence>
@@ -246,8 +161,8 @@ export default function Services() {
                            src={services.find(s => s.id === activeTab)?.imageSrc || services[0].imageSrc} 
                            alt={`${services.find(s => s.id === activeTab)?.title || "Service"} Preview - Code Loom Professional Services`}
                            fill
+                           sizes="(min-width: 1024px) 420px, 0px"
                            className="object-cover transition-transform duration-[10s] group-hover:scale-105"
-                           priority={true}
                          />
                          <div className="absolute inset-0 bg-black/5 mix-blend-multiply"></div>
                        </motion.div>
@@ -255,9 +170,7 @@ export default function Services() {
                   </div>
                 </div>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        </div>
       </div>
     </section>
   );
