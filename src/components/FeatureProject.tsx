@@ -3,8 +3,6 @@ import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { Skeleton } from "@/components/ui/Skeleton";
-import { motion, AnimatePresence } from "framer-motion";
 import { projectsData } from "@/data/projects";
 
 // Map central projectsData into the slides format used by this component
@@ -22,43 +20,19 @@ const slides = projectsData.flatMap(project =>
 export default function FeatureProject() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isImageReady, setIsImageReady] = useState(false);
-  const [minTimeElapsed, setMinTimeElapsed] = useState(false);
   const cursorRef = useRef<HTMLDivElement>(null);
-  const imgRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
-    // 200ms minimum threshold to prevent flicker
-    const timer = setTimeout(() => setMinTimeElapsed(true), 200);
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    // Proactive check for cached image
-    if (imgRef.current?.complete) {
-      setIsImageReady(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (isImageReady && minTimeElapsed) {
-      setIsLoading(false);
-    }
-  }, [isImageReady, minTimeElapsed]);
-
-  useEffect(() => {
-    if (isLoading) return;
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % slides.length);
-    }, 4000); 
+    }, 4000);
     return () => clearInterval(timer);
-  }, [currentSlide, isLoading]);
+  }, [currentSlide]);
 
   const activeSlide = slides[currentSlide];
 
   // Helper to extract the thumbnails for the currently active project
-  const currentThumbnails = slides.filter(s => s.category === activeSlide.category).slice(0, 3);
+  const currentThumbnails = slides.filter(s => s.projectSlug === activeSlide.projectSlug).slice(0, 3);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!cursorRef.current) return;
@@ -70,51 +44,7 @@ export default function FeatureProject() {
 
   return (
     <section className="px-4 md:px-8 max-w-[1100px] mx-auto pt-0 pb-8 md:pb-12">
-      <AnimatePresence mode="wait">
-        {isLoading ? (
-          <motion.div 
-            key="fp-skeleton"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="bg-white rounded-[32px] p-2 md:p-3 border border-zinc-200/60 shadow-sm"
-          >
-            {/* Header Skeleton */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between px-4 pt-4 pb-5 md:px-6 md:pt-5 md:pb-6 gap-4">
-              <div className="space-y-2">
-                <Skeleton className="h-6 w-48 md:w-64" />
-                <Skeleton className="h-4 w-32 md:w-40" />
-              </div>
-              <Skeleton className="h-10 w-32 rounded-full" />
-            </div>
-            
-            {/* Main Image Skeleton */}
-            <div className="relative w-full aspect-[16/9] md:aspect-[21/9] rounded-[24px] overflow-hidden">
-              <Skeleton className="w-full h-full" />
-              
-              {/* Thumbnail Skeletons */}
-              <div className="absolute bottom-4 left-4 md:bottom-6 md:left-6 flex gap-2">
-                {[1, 2, 3].map((i) => (
-                  <Skeleton key={i} className="w-16 h-12 md:w-24 md:h-16 rounded-[12px] md:rounded-[16px]" />
-                ))}
-              </div>
-            </div>
-
-            {/* Hidden preloader for first slide */}
-            <div className="hidden" aria-hidden="true">
-              <img 
-                ref={imgRef}
-                src={slides[0].src} 
-                onLoad={() => setIsImageReady(true)} 
-              />
-            </div>
-          </motion.div>
-        ) : (
-          <motion.div 
-            key="fp-content"
-            initial={{ opacity: 0, scale: 0.99 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5 }}
+          <div
             className="bg-white rounded-[32px] p-2 md:p-3 shadow-sm relative group overflow-hidden transition-all duration-700"
           >
             
@@ -159,7 +89,7 @@ export default function FeatureProject() {
                     >
                       <Image
                         src={slide.src}
-                        alt={`Feature Project Image ${idx + 1}`}
+                        alt={`${slide.title} screenshot`}
                         fill
                         className={`object-cover ${isActive ? 'active-zoom' : 'scale-[1.15]'}`}
                         priority={idx <= 1}
@@ -196,7 +126,7 @@ export default function FeatureProject() {
                     >
                       <Image 
                         src={thumb.src}
-                        alt={`Thumb ${idx}`} 
+                        alt={`${thumb.title} thumbnail ${idx + 1}`} 
                         fill 
                         className="object-cover"
                       />
@@ -208,9 +138,7 @@ export default function FeatureProject() {
               {/* Subtle gradient overlay to ensure thumbnails pop */}
               <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/60 via-black/20 to-transparent pointer-events-none z-10" />
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
     </section>
   );
 }
