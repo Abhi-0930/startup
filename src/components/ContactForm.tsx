@@ -35,7 +35,8 @@ export default function ContactForm() {
     email: "",
     company: "",
     details: "",
-    otherService: ""
+    otherService: "",
+    website_url: "" // honeypot: hidden from people, bots fill it in
   });
   
   const [currency, setCurrency] = useState(currencies[0]);
@@ -141,7 +142,7 @@ export default function ContactForm() {
 
       setIsSubmitted(true);
       // Reset form
-      setFormData({ name: "", email: "", company: "", details: "", otherService: "" });
+      setFormData({ name: "", email: "", company: "", details: "", otherService: "", website_url: "" });
       setPhone(undefined);
       setSelectedServices([]);
     } catch (err: any) {
@@ -191,6 +192,20 @@ export default function ContactForm() {
       <div className="absolute top-0 right-0 w-64 h-64 bg-[#ff5c00]/[0.03] blur-[120px] pointer-events-none" />
       
       <form onSubmit={handleSubmit} className="relative z-10 space-y-8">
+        {/* Honeypot field: visually hidden, ignored by real users */}
+        <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden">
+          <label>
+            Leave this empty
+            <input
+              type="text"
+              name="website_url"
+              tabIndex={-1}
+              autoComplete="off"
+              value={formData.website_url}
+              onChange={(e) => setFormData({ ...formData, website_url: e.target.value })}
+            />
+          </label>
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Name Field */}
           <div className="space-y-2">
