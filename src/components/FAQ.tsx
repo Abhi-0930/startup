@@ -20,7 +20,7 @@ const faqs = [
   },
   {
     question: "Who owns the Intellectual Property and source code?",
-    answer: "Upon project completion and final payment, 100% of the intellectual property, source code, and biological assets are transferred to the client. We believe in total transparency and client ownership."
+    answer: "Upon project completion and final payment, 100% of the intellectual property, source code, and design assets are transferred to the client. We believe in total transparency and client ownership."
   },
   {
     question: "What is your approach to transparency and pricing?",
