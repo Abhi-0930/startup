@@ -3,7 +3,7 @@ import { FileText } from "lucide-react";
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: "Terms of Service | Code Loom",
+  title: "Terms of Service",
   description: "Terms and conditions for using Code Loom's website and design/engineering services.",
   alternates: {
     canonical: "https://codeloom.in/terms",
@@ -25,7 +25,7 @@ export default function TermsOfService() {
             Terms of Service.
           </h1>
           <p className="text-xl text-zinc-500 font-medium">
-            Last updated: April 11, 2026
+            Last updated: December 1, 2026
           </p>
         </div>
 
@@ -69,7 +69,7 @@ export default function TermsOfService() {
           <section className="space-y-6">
             <h2 className="text-3xl font-bold text-zinc-900 tracking-tight">6. Governing Law</h2>
             <p>
-              These terms and conditions are governed by and construed in accordance with the laws and you irrevocably submit to the exclusive jurisdiction of the courts in that State or location.
+              These terms and conditions are governed by and construed in accordance with the laws of India, and you irrevocably submit to the exclusive jurisdiction of the courts in Bengaluru, Karnataka.
             </p>
           </section>
         </div>
