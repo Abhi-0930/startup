@@ -7,6 +7,10 @@ type Props = {
   params: Promise<{ slug: string }>;
 };
 
+export function generateStaticParams() {
+  return projectsData.map((project) => ({ slug: project.slug }));
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const decodedSlug = decodeURIComponent(slug).toLowerCase();
@@ -17,15 +21,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return pSlug === decodedSlug || pId === decodedSlug;
   });
 
-  if (!project) return { title: "Project Not Found" };
+  if (!project) return { title: "Project Not Found", robots: { index: false } };
+
+  const url = `https://codeloom.in/projects/${project.slug}`;
 
   return {
-    title: `${project.title} Case Study | Code Loom`,
+    title: `${project.title} Case Study`,
     description: project.subtitle || project.description.slice(0, 160),
+    alternates: {
+      canonical: url,
+    },
     openGraph: {
       title: `${project.title} | Code Loom Portfolio`,
       description: project.subtitle,
-      url: `https://codeloom.in/projects/${project.slug}`,
+      url,
       images: [
         {
           url: project.heroImage,
@@ -73,7 +82,7 @@ export default async function ProjectPage({ params }: Props) {
                 "name": project.title,
                 "headline": project.subtitle,
                 "description": project.description,
-                "image": project.heroImage,
+                "image": `https://codeloom.in${project.heroImage}`,
                 "author": {
                   "@type": "Organization",
                   "name": "Code Loom",
@@ -103,7 +112,7 @@ export default async function ProjectPage({ params }: Props) {
                     "@type": "ListItem",
                     "position": 2,
                     "name": "Projects",
-                    "item": "https://codeloom.in#work"
+                    "item": "https://codeloom.in/#work"
                   },
                   {
                     "@type": "ListItem",
