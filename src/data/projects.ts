@@ -101,8 +101,7 @@ export const projectsData: ProjectData[] = [
     gallery: [
       { src: "/project2/img2.png", alt: "Empathy AI - Mood Sentimental Analysis and Vibe-Check Feature", span: "wide" },
       { src: "/project2/img3.png", alt: "Empathy AI - Patient Mood History and Progress Analytics", span: "normal" },
-      { src: "/project2/img4.png", alt: "Empathy AI - Therapeutic Care Exercises and Patient Dashboard", span: "normal" },
-      { src: "/project2/img5.png", alt: "Empathy AI - Advanced Neuro-Psychiatric Diagnostic Tools", span: "normal" }
+      { src: "/project2/img4.png", alt: "Empathy AI - Therapeutic Care Exercises and Patient Dashboard", span: "normal" }
     ],
     clientQuote: {
       text: "The way this website understands face and voice is amazing. It feels much more human and helpful than other AI tools.",
