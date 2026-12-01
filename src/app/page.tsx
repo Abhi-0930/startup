@@ -75,7 +75,7 @@ export default function Home() {
                 "name": "Who owns the Intellectual Property and source code?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Upon project completion and final payment, 100% of the intellectual property, source code, and biological assets are transferred to the client. We believe in total transparency and client ownership."
+                  "text": "Upon project completion and final payment, 100% of the intellectual property, source code, and design assets are transferred to the client. We believe in total transparency and client ownership."
                 }
               },
               {
