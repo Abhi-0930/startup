@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from "framer-motion";
 
 export default function Footer() {
   const [email, setEmail] = useState("");
+  const [honeypot, setHoneypot] = useState("");
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -31,7 +32,7 @@ export default function Footer() {
       const res = await fetch('/api/newsletter', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, website_url: honeypot }),
       });
 
       const data = await res.json();
@@ -82,10 +83,21 @@ export default function Footer() {
                   className="relative group h-14"
                 >
                   <input
+                    type="text"
+                    name="website_url"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                    value={honeypot}
+                    onChange={(e) => setHoneypot(e.target.value)}
+                    className="absolute -left-[9999px] w-px h-px opacity-0"
+                  />
+                  <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder={status === 'success' ? "" : "Enter your email..."}
+                    aria-label="Email address"
                     className={`w-full h-full pl-6 pr-16 rounded-full border transition-all duration-500 outline-none font-medium ${
                       status === 'success' 
                         ? 'bg-black border-black text-white' 
@@ -97,6 +109,7 @@ export default function Footer() {
                   
                   <button 
                     type="submit"
+                    aria-label="Subscribe"
                     disabled={status === 'loading' || status === 'success'}
                     className={`absolute right-1.5 top-1.5 w-11 h-11 rounded-full flex items-center justify-center transition-all duration-500 active:scale-95 ${
                       status === 'success'
@@ -158,7 +171,7 @@ export default function Footer() {
               <nav className="flex flex-col gap-4">
                 <Link href="/book" className="text-zinc-600 hover:text-black font-medium transition-colors">Book a Call</Link>
                 <Link href="/about" className="text-zinc-600 hover:text-black font-medium transition-colors">About Code Loom</Link>
-                <Link href="#work" className="text-zinc-600 hover:text-black font-medium transition-colors">
+                <Link href="/#work" className="text-zinc-600 hover:text-black font-medium transition-colors">
                   View Projects
                 </Link>
                 <Link href="/career" className="text-zinc-600 hover:text-black font-medium transition-colors flex items-center gap-2">
