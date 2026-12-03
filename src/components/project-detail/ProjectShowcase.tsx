@@ -1,112 +1,225 @@
 "use client";
-import React, { useState, useEffect } from "react";
-import { ProjectData } from "@/data/projects";
+
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
-import { X } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { X, Maximize2, ArrowLeft, ArrowRight } from "lucide-react";
+import { ProjectData } from "@/data/projects";
+import { Container, Eyebrow } from "@/components/ui/primitives";
+import Reveal from "@/components/ui/Reveal";
+import { cn } from "@/lib/utils";
 
 export default function ProjectShowcase({ project }: { project: ProjectData }) {
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [selected, setSelected] = useState<ProjectData["gallery"][number] | null>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
-  // Close on Escape key
+  // Slider state
+  const gallery = project.gallery;
+  const total = gallery.length;
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+  const reduceMotion = useReducedMotion();
+
+  // Keep the active slide in sync with the scroll position (covers swipes, arrows and dots).
   useEffect(() => {
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelectedImage(null);
+    const el = trackRef.current;
+    if (!el) return;
+    const onScroll = () => {
+      const i = Math.round(el.scrollLeft / el.clientWidth);
+      setIndex(Math.max(0, Math.min(total - 1, i)));
     };
-    window.addEventListener("keydown", handleEsc);
-    return () => window.removeEventListener("keydown", handleEsc);
-  }, []);
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => el.removeEventListener("scroll", onScroll);
+  }, [total]);
+
+  const goTo = (i: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const target = Math.max(0, Math.min(total - 1, i));
+    el.scrollTo({ left: target * el.clientWidth, behavior: reduceMotion ? "auto" : "smooth" });
+  };
+
+  useEffect(() => {
+    if (!selected) return;
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSelected(null);
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [selected]);
 
   return (
-    <section className="py-12 md:py-16 bg-zinc-50 overflow-hidden">
-      <div className="container mx-auto px-4 md:px-12 max-w-[1000px]">
-        {/* Gallery Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-          {project.gallery.map((image, idx) => (
-            <motion.div
-              key={idx}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: idx * 0.1 }}
-              viewport={{ once: true }}
-              onClick={() => setSelectedImage(image.src)}
-              className={`relative rounded-[32px] md:rounded-[40px] overflow-hidden border border-zinc-200/50 group cursor-zoom-in ${
-                image.span === "wide" ? "md:col-span-2" : "col-span-1"
-              }`}
-              style={{
-                aspectRatio: image.span === "wide" ? "21/9" : "4/3"
+    <section className="bg-paper py-20 md:py-28">
+      <Container className="max-w-[960px]">
+        <Eyebrow>Inside the product</Eyebrow>
+
+        <Reveal className="mt-12 md:mt-16">
+          <div
+            className="relative"
+            role="region"
+            aria-roledescription="carousel"
+            aria-label={`${project.title} screenshots`}
+          >
+            {/* Track: native scroll-snap gives touch/trackpad swiping for free */}
+            <div
+              ref={trackRef}
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowRight") {
+                  e.preventDefault();
+                  goTo(index + 1);
+                } else if (e.key === "ArrowLeft") {
+                  e.preventDefault();
+                  goTo(index - 1);
+                }
               }}
+              className="scrollbar-none flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-[20px] md:rounded-[28px] focus-visible:outline-offset-4"
+              style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
             >
-              <Image
-                src={image.src}
-                alt={image.alt}
-                fill
-                className="object-cover transition-transform duration-1000 group-hover:scale-105"
-              />
-              {image.caption && (
-                <div className="absolute bottom-6 left-6 px-4 py-2 bg-white/80 backdrop-blur-md rounded-full text-[10px] font-bold text-zinc-900 border border-black/5 shadow-sm">
-                  {image.caption}
+              {gallery.map((image, idx) => (
+                <div
+                  key={image.src}
+                  role="group"
+                  aria-roledescription="slide"
+                  aria-label={`${idx + 1} of ${total}`}
+                  className="w-full shrink-0 snap-center snap-always"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setSelected(image)}
+                    aria-label={`Enlarge: ${image.alt}`}
+                    tabIndex={idx === index ? 0 : -1}
+                    className="group relative block w-full overflow-hidden rounded-[20px] md:rounded-[28px] bg-white ring-1 ring-inset ring-line"
+                  >
+                    <div className="relative aspect-[16/10] w-full">
+                      <Image
+                        src={image.src}
+                        alt={image.alt}
+                        fill
+                        sizes="(min-width: 960px) 900px, 100vw"
+                        className="object-cover object-top transition-transform duration-[1.2s] ease-out-expo group-hover:scale-[1.02]"
+                      />
+                    </div>
+                    <span
+                      aria-hidden="true"
+                      className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-ink opacity-0 shadow-sm backdrop-blur transition-opacity group-hover:opacity-100"
+                    >
+                      <Maximize2 size={16} strokeWidth={1.75} />
+                    </span>
+                  </button>
                 </div>
-              )}
-            </motion.div>
-          ))}
-        </div>
-
-        {/* Client Quote Section */}
-        {project.clientQuote && (
-          <div className="mt-24 md:mt-32 max-w-3xl mx-auto text-center space-y-10">
-            <div className="w-12 h-1 bg-zinc-200 mx-auto" />
-            <blockquote className="text-2xl md:text-4xl font-bold tracking-tight text-zinc-900 leading-[1.15]">
-              "{project.clientQuote.text}"
-            </blockquote>
-            <div className="flex flex-col items-center gap-2">
-              <span className="text-sm font-bold uppercase tracking-widest text-zinc-900">{project.clientQuote.author}</span>
-              <span className="text-xs font-medium text-zinc-500">{project.clientQuote.role}</span>
+              ))}
             </div>
+
+            {/* Arrows: desktop only (touch screens swipe) */}
+            {total > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => goTo(index - 1)}
+                  disabled={index === 0}
+                  aria-label="Previous image"
+                  className="absolute left-0 top-1/2 hidden h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-ink shadow-[0_10px_30px_-10px_rgba(11,13,18,0.35)] ring-1 ring-line transition-all hover:bg-ink hover:text-white disabled:pointer-events-none disabled:opacity-0 lg:flex"
+                >
+                  <ArrowLeft size={18} strokeWidth={1.75} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => goTo(index + 1)}
+                  disabled={index === total - 1}
+                  aria-label="Next image"
+                  className="absolute right-0 top-1/2 hidden h-12 w-12 -translate-y-1/2 translate-x-1/2 items-center justify-center rounded-full bg-white text-ink shadow-[0_10px_30px_-10px_rgba(11,13,18,0.35)] ring-1 ring-line transition-all hover:bg-ink hover:text-white disabled:pointer-events-none disabled:opacity-0 lg:flex"
+                >
+                  <ArrowRight size={18} strokeWidth={1.75} />
+                </button>
+              </>
+            )}
           </div>
-        )}
-      </div>
 
-      {/* Small Dialogue Image Modal */}
-      <AnimatePresence>
-        {selectedImage && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 md:p-12">
-            {/* Backdrop */}
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setSelectedImage(null)}
-              className="absolute inset-0 bg-black/40 backdrop-blur-xl cursor-zoom-out"
-            />
-
-            {/* Modal Content */}
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="relative w-full max-w-5xl max-h-[80vh] bg-zinc-100 rounded-[32px] md:rounded-[48px] overflow-hidden shadow-2xl border border-white/20 flex items-center justify-center p-2"
-            >
-              <div className="relative w-full h-full min-h-[400px] md:min-h-[600px]">
-                <Image 
-                  src={selectedImage}
-                  alt="Selected Project Detail"
-                  fill
-                  className="object-contain"
-                  priority
-                />
+          {/* Caption, counter and dots */}
+          <div className="mt-5 flex flex-col items-center gap-4">
+            <p className="min-h-[1.5em] text-center text-[14px] text-muted" aria-live="polite">
+              <span className="mr-2 tabular-nums text-ink">
+                {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+              </span>
+              {gallery[index]?.caption || gallery[index]?.alt.replace(`${project.title} - `, "")}
+            </p>
+            {total > 1 && (
+              <div className="flex items-center gap-2">
+                {gallery.map((image, idx) => (
+                  <button
+                    key={image.src}
+                    type="button"
+                    onClick={() => goTo(idx)}
+                    aria-label={`Go to image ${idx + 1}`}
+                    aria-current={idx === index ? "true" : undefined}
+                    className="group flex h-6 items-center justify-center px-0.5"
+                  >
+                    <span
+                      className={cn(
+                        "block h-2 rounded-full transition-all duration-500 ease-out-expo",
+                        idx === index ? "w-7 bg-ink" : "w-2 bg-ink/20 group-hover:bg-ink/40"
+                      )}
+                    />
+                  </button>
+                ))}
               </div>
-              
-              {/* Close Button */}
-              <button 
-                onClick={() => setSelectedImage(null)}
-                className="absolute top-6 right-6 w-12 h-12 rounded-full bg-black/50 backdrop-blur-md border border-white/20 flex items-center justify-center text-white hover:bg-black/70 transition-all active:scale-95 z-[110]"
-              >
-                <X size={24} />
-              </button>
-            </motion.div>
+            )}
           </div>
+        </Reveal>
+
+        {project.clientQuote && (
+          <figure className="mx-auto mt-20 md:mt-28 max-w-3xl text-center">
+            <Reveal>
+              <blockquote className="font-medium tracking-[-0.03em] text-ink leading-[1.2] text-[clamp(1.3rem,2.1vw,1.85rem)]">
+                <span className="text-accent">&ldquo;</span>
+                {project.clientQuote.text}
+                <span className="text-accent">&rdquo;</span>
+              </blockquote>
+              <figcaption className="mt-10">
+                <span className="block text-[16px] font-medium text-ink">{project.clientQuote.author}</span>
+                <span className="mt-1 block text-[14px] text-muted">{project.clientQuote.role}</span>
+              </figcaption>
+            </Reveal>
+          </figure>
+        )}
+      </Container>
+
+      <AnimatePresence>
+        {selected && (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={selected.alt}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/80 p-4 backdrop-blur-md md:p-10"
+            onClick={() => setSelected(null)}
+          >
+            <motion.div
+              initial={{ scale: 0.96, y: 12 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.96, y: 12 }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              className="relative h-[80vh] w-full max-w-6xl overflow-hidden rounded-[20px] bg-white"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <Image src={selected.src} alt={selected.alt} fill sizes="100vw" className="object-contain" />
+            </motion.div>
+            <button
+              ref={closeRef}
+              type="button"
+              onClick={() => setSelected(null)}
+              aria-label="Close image"
+              className="absolute right-5 top-5 flex h-12 w-12 items-center justify-center rounded-full bg-white text-ink"
+            >
+              <X size={20} />
+            </button>
+          </motion.div>
         )}
       </AnimatePresence>
     </section>
