@@ -3,48 +3,27 @@ import React from "react";
 
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import MotionProvider from "@/components/ui/MotionProvider";
 import "./globals.css";
 import localFont from "next/font/local";
 
 const satoshi = localFont({
   src: [
-    {
-      path: "./fonts/Satoshi-Light.woff2",
-      weight: "300",
-      style: "normal",
-    },
-    {
-      path: "./fonts/Satoshi-Regular.woff2",
-      weight: "400",
-      style: "normal",
-    },
-    {
-      path: "./fonts/Satoshi-Medium.woff2",
-      weight: "500",
-      style: "normal",
-    },
-    {
-      path: "./fonts/Satoshi-Bold.woff2",
-      weight: "700",
-      style: "normal",
-    },
-    {
-      path: "./fonts/Satoshi-Black.woff2",
-      weight: "900",
-      style: "normal",
-    },
+    { path: "./fonts/Satoshi-Variable.woff2", weight: "300 900", style: "normal" },
+    { path: "./fonts/Satoshi-VariableItalic.woff2", weight: "300 900", style: "italic" },
   ],
   variable: "--font-satoshi",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://codeloom.in"),
   title: {
-    default: "Code Loom | Premium Digital Product & AI Engineering Agency",
+    default: "Code Loom | Software Development & AI Company",
     template: "%s | Code Loom"
   },
-  description: "Code Loom architects high-performance digital ecosystems, intelligent AI applications, and premium conversion-driven interfaces for ambitious founders and high-growth brands.",
-  keywords: ["premium web design", "digital product agency", "AI engineering", "Next.js experts", "Bangalore design agency", "MVP development", "startup engineering", "Code Loom"],
+  description: "Code Loom is a software development and AI company building websites, mobile apps, SaaS platforms, AI agents, automation, ERP systems, cloud infrastructure, cybersecurity and blockchain solutions.",
+  keywords: ["software development company", "AI development", "web development", "mobile app development", "SaaS development", "AI automation", "ERP development", "cloud and DevOps", "cybersecurity services", "blockchain development", "MVP development", "Bangalore software company", "Code Loom"],
   authors: [{ name: "Code Loom Team" }],
   creator: "Code Loom",
   publisher: "Code Loom",
@@ -63,21 +42,21 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     siteName: "Code Loom",
-    title: "Code Loom | Premium Digital Product & AI Engineering Agency",
-    description: "Code Loom architects high-performance digital ecosystems, intelligent AI applications, and premium conversion-driven interfaces.",
+    title: "Code Loom | Software Development & AI Company",
+    description: "We build websites, apps, SaaS products, AI tools, automations, ERP systems, cloud setups, security and blockchain projects.",
     images: [
       {
         url: "/logo.png",
-        width: 1200,
-        height: 630,
+        width: 1536,
+        height: 1024,
         alt: "Code Loom Agency Logo",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Code Loom | Premium Digital Product & AI Engineering Agency",
-    description: "High-performance digital design & intelligent engineering for ambitious brands.",
+    title: "Code Loom | Software Development & AI Company",
+    description: "We build websites, apps, SaaS products, AI tools, automations, ERP systems, cloud setups, security and blockchain projects.",
     images: ["/logo.png"],
     creator: "@codeloom_in",
   },
@@ -107,6 +86,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#ffffff",
+  colorScheme: "light",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -120,11 +100,23 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${satoshi.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col font-sans">
-        <Navbar />
-        {children}
+      <body className="min-h-full flex flex-col font-sans bg-surface text-ink">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-sm focus:text-white"
+        >
+          Skip to content
+        </a>
+        <MotionProvider>
+          <Navbar />
+          <div id="main" className="flex-1 flex flex-col">
+            {children}
+          </div>
+          <Footer />
+        </MotionProvider>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -136,7 +128,7 @@ export default function RootLayout({
                   "@id": "https://codeloom.in/#website",
                   "url": "https://codeloom.in",
                   "name": "Code Loom",
-                  "description": "Premium Digital Product & AI Engineering Agency",
+                  "description": "Software Development & AI Company",
                   "inLanguage": "en-US"
                 },
                 {
@@ -146,7 +138,8 @@ export default function RootLayout({
                   "url": "https://codeloom.in",
                   "logo": "https://codeloom.in/logo.png",
                   "image": "https://codeloom.in/logo.png",
-                  "description": "Code Loom architects high-performance digital ecosystems and premium AI applications for ambitious founders.",
+                  "description": "Code Loom is a full-spectrum software development and AI company building websites, mobile apps, SaaS platforms, AI and automation, ERP systems, cloud infrastructure, cybersecurity and blockchain solutions.",
+                  "knowsAbout": ["Web development", "Mobile app development", "SaaS development", "Artificial intelligence", "Workflow automation", "ERP systems", "CRM systems", "Cloud computing", "DevOps", "Cybersecurity", "Blockchain", "UI/UX design"],
                   "address": {
                     "@type": "PostalAddress",
                     "addressLocality": "Bangalore",
@@ -212,7 +205,6 @@ export default function RootLayout({
             }),
           }}
         />
-        <Footer />
       </body>
     </html>
   );
