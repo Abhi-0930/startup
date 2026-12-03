@@ -75,7 +75,17 @@ function StepBar({ progress, index }: { progress: MotionValue<number>; index: nu
   );
 }
 
-/** Desktop: the section pins while the visitor scrolls through each step. */
+/** A thin segment that fills as the scroll moves through its step (mobile progress row). */
+function StepSegment({ progress, index }: { progress: MotionValue<number>; index: number }) {
+  const scaleX = useTransform(progress, (v) => Math.min(1, Math.max(0, v * steps.length - index)));
+  return (
+    <span className="block h-1 overflow-hidden rounded-full bg-line-strong" aria-hidden="true">
+      <motion.span className="block h-full origin-left bg-ink" style={{ scaleX }} />
+    </span>
+  );
+}
+
+/** The section pins while the visitor scrolls through each step (all screen sizes). */
 function PinnedProcess() {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
@@ -91,12 +101,18 @@ function PinnedProcess() {
 
   return (
     <div ref={ref} className="relative" style={{ height: `${steps.length * 75 + 25}vh` }}>
-      <div className="sticky top-0 flex h-screen items-center">
+      <div className="sticky top-0 flex h-[100svh] items-center pt-12 lg:h-screen lg:pt-0">
         <Container>
-          <div className="grid grid-cols-12 gap-16">
-            <div className="col-span-5 flex flex-col">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-16">
+            <div className="flex flex-col lg:col-span-5">
               <Heading />
-              <ol className="mt-12">
+              {/* Mobile: compact progress row instead of the full step list */}
+              <div className="mt-6 grid grid-cols-5 gap-1.5 lg:hidden">
+                {steps.map((s, i) => (
+                  <StepSegment key={s.title} progress={smooth} index={i} />
+                ))}
+              </div>
+              <ol className="mt-12 hidden lg:block">
                 {steps.map((s, i) => (
                   <li key={s.title} className="relative">
                     <div
@@ -113,16 +129,16 @@ function PinnedProcess() {
                   </li>
                 ))}
               </ol>
-              <div className="mt-10">
+              <div className="mt-10 hidden lg:block">
                 <Button href="/book">Start with a call</Button>
               </div>
             </div>
 
-            <div className="col-span-7">
-              <div className="relative h-[min(560px,70vh)] overflow-hidden rounded-[32px] bg-paper ring-1 ring-line">
+            <div className="lg:col-span-7">
+              <div className="relative h-[min(440px,56svh)] overflow-hidden rounded-[24px] bg-paper ring-1 ring-line lg:h-[min(560px,70vh)] lg:rounded-[32px]">
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute -right-6 -top-10 select-none font-medium leading-none tracking-[-0.06em] text-ink/[0.05] text-[16rem]"
+                  className="pointer-events-none absolute -right-4 -top-6 select-none font-medium leading-none tracking-[-0.06em] text-ink/[0.05] text-[10rem] lg:-right-6 lg:-top-10 lg:text-[16rem]"
                 >
                   {pad(active + 1)}
                 </span>
@@ -133,11 +149,11 @@ function PinnedProcess() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -30 }}
                     transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                    className="relative flex h-full flex-col p-12"
+                    className="relative flex h-full flex-col p-6 sm:p-8 lg:p-12"
                     aria-live="polite"
                   >
-                    <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white ring-1 ring-line shadow-[0_10px_30px_-12px_rgba(11,13,18,0.2)]">
-                      <StepIcon size={32} weight="duotone" className="text-accent" aria-hidden="true" />
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white ring-1 ring-line shadow-[0_10px_30px_-12px_rgba(11,13,18,0.2)] lg:h-16 lg:w-16">
+                      <StepIcon size={28} weight="duotone" className="text-accent" aria-hidden="true" />
                     </span>
                     <p className="mt-auto text-[14px] tabular-nums text-subtle">
                       Step {pad(active + 1)} of {pad(steps.length)}
@@ -145,13 +161,16 @@ function PinnedProcess() {
                     <h3 className="mt-3 font-medium tracking-[-0.04em] text-ink text-[clamp(1.9rem,2.8vw,2.6rem)] leading-none">
                       {step.title}
                     </h3>
-                    <p className="mt-6 max-w-lg text-[18px] leading-relaxed text-muted">{step.description}</p>
-                    <p className="mt-8 inline-flex w-fit items-center gap-2.5 rounded-full bg-white px-4 py-2 text-[14px] text-ink ring-1 ring-line">
+                    <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-muted lg:mt-6 lg:text-[18px]">{step.description}</p>
+                    <p className="mt-5 inline-flex w-fit items-center gap-2.5 rounded-full bg-white px-4 py-2 text-[13px] text-ink ring-1 ring-line lg:mt-8 lg:text-[14px]">
                       <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
                       You get: {step.outcome}
                     </p>
                   </motion.div>
                 </AnimatePresence>
+              </div>
+              <div className="mt-5 lg:hidden">
+                <Button href="/book">Start with a call</Button>
               </div>
             </div>
           </div>
@@ -161,45 +180,10 @@ function PinnedProcess() {
   );
 }
 
-/** Mobile / tablet: a simple vertical timeline. */
-function StackedProcess() {
-  return (
-    <Container className="py-24 md:py-32">
-      <Heading />
-      <ol className="mt-12 border-t border-line-strong">
-        {steps.map((s, i) => {
-          const StepIcon = s.icon;
-          return (
-            <Reveal as="li" key={s.title} className="flex gap-5 border-b border-line-strong py-8">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-paper ring-1 ring-line">
-                <StepIcon size={24} weight="duotone" className="text-accent" aria-hidden="true" />
-              </span>
-              <div>
-                <p className="text-[13px] tabular-nums text-subtle">Step {pad(i + 1)}</p>
-                <h3 className="mt-1 text-[24px] font-medium tracking-[-0.02em] text-ink">{s.title}</h3>
-                <p className="mt-2 text-[16px] leading-relaxed text-muted">{s.description}</p>
-                <p className="mt-3 text-[14px] text-ink">You get: {s.outcome}</p>
-              </div>
-            </Reveal>
-          );
-        })}
-      </ol>
-      <div className="mt-10">
-        <Button href="/book">Start with a call</Button>
-      </div>
-    </Container>
-  );
-}
-
 export default function Process() {
   return (
     <section id="process" className="relative scroll-mt-20 bg-surface">
-      <div className="hidden lg:block">
-        <PinnedProcess />
-      </div>
-      <div className="lg:hidden">
-        <StackedProcess />
-      </div>
+      <PinnedProcess />
     </section>
   );
 }
