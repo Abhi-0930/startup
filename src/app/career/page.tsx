@@ -3,7 +3,7 @@ import { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: "Careers: Join Our Engineering Team",
-  description: "Join our talent pool. We're looking for extraordinary builders committed to design and engineering excellence.",
+  description: "We're not hiring for specific roles right now, but we'd still like to hear from good engineers and designers.",
   alternates: {
     canonical: "https://codeloom.in/career",
   },
