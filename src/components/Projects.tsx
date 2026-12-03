@@ -14,7 +14,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 function CardBody({ project, index, total }: { project: ProjectData; index: number; total: number }) {
   const href = `/projects/${project.slug}`;
   return (
-    <div className="grid h-full gap-8 p-6 sm:p-8 lg:grid-cols-12 lg:gap-10 lg:p-10">
+    <div className="flex h-full flex-col gap-5 p-5 sm:p-7 lg:grid lg:grid-cols-12 lg:gap-10 lg:p-10">
       {/* Text */}
       <div className="flex flex-col lg:col-span-5">
         <div className="flex items-center justify-between text-[13px] text-subtle">
@@ -24,24 +24,24 @@ function CardBody({ project, index, total }: { project: ProjectData; index: numb
           <span>{project.year}</span>
         </div>
 
-        <p className="type-eyebrow mt-10 text-accent">{project.category}</p>
-        <h3 className="mt-4 font-medium tracking-[-0.035em] text-ink text-[clamp(1.7rem,2.5vw,2.4rem)] leading-[1.02]">
+        <p className="type-eyebrow mt-4 text-accent lg:mt-10">{project.category}</p>
+        <h3 className="mt-2.5 font-medium tracking-[-0.035em] text-ink text-[clamp(1.5rem,2.5vw,2.4rem)] leading-[1.05] lg:mt-4">
           {project.title}
         </h3>
-        <p className="mt-5 max-w-md text-[17px] leading-relaxed text-muted">{project.subtitle}</p>
+        <p className="mt-2.5 line-clamp-2 max-w-md text-[15px] leading-relaxed text-muted lg:mt-5 lg:line-clamp-none lg:text-[17px]">{project.subtitle}</p>
 
-        <dl className="mt-auto grid grid-cols-3 gap-4 border-t border-line pt-6 max-lg:mt-10">
+        <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-line pt-4 lg:mt-auto lg:gap-4 lg:pt-6">
           {project.impact.map((stat) => (
             <div key={stat.label}>
               <dt className="text-[12px] text-subtle">{stat.label}</dt>
-              <dd className="mt-1 text-[20px] font-medium tracking-tight text-ink">{stat.value}</dd>
+              <dd className="mt-1 text-[16px] font-medium tracking-tight text-ink lg:text-[20px]">{stat.value}</dd>
             </div>
           ))}
         </dl>
 
         <Link
           href={href}
-          className="group mt-8 inline-flex w-fit items-center gap-3 rounded-full bg-ink py-1.5 pl-5 pr-1.5 text-[15px] font-medium text-white transition-colors hover:bg-ink-soft"
+          className="group mt-5 inline-flex w-fit items-center gap-3 rounded-full bg-ink py-1.5 pl-5 pr-1.5 lg:mt-8 text-[15px] font-medium text-white transition-colors hover:bg-ink-soft"
         >
           Read the case study
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 transition-transform duration-500 group-hover:rotate-45" aria-hidden="true">
@@ -54,7 +54,7 @@ function CardBody({ project, index, total }: { project: ProjectData; index: numb
       <Link
         href={href}
         aria-label={`${project.title} case study`}
-        className="group relative block min-h-[220px] overflow-hidden rounded-[18px] bg-paper ring-1 ring-line max-lg:order-first max-lg:aspect-[16/10] lg:col-span-7 lg:min-h-0"
+        className="group relative block min-h-[140px] flex-1 overflow-hidden rounded-[16px] bg-paper ring-1 ring-line max-lg:order-first lg:col-span-7 lg:min-h-0 lg:rounded-[18px]"
       >
         <Image
           src={project.heroImage}
@@ -68,7 +68,7 @@ function CardBody({ project, index, total }: { project: ProjectData; index: numb
   );
 }
 
-/** Desktop: a card that pins and shrinks slightly as the next card slides over it. */
+/** A card that pins and shrinks slightly as the next card slides over it (all screen sizes). */
 function StackCard({
   project,
   index,
@@ -86,10 +86,10 @@ function StackCard({
   const dim = useTransform(progress, [start, Math.min(1, start + 1 / total)], [0, index === total - 1 ? 0 : 0.35]);
 
   return (
-    <div className="sticky top-0 flex h-screen items-start pt-24">
+    <div className="sticky top-0 flex h-[100svh] items-start pt-[76px] lg:h-screen lg:pt-24">
       <motion.article
-        style={{ scale, top: `${index * 22}px` }}
-        className="relative h-[calc(100vh-9rem)] max-h-[680px] w-full origin-top overflow-hidden rounded-[32px] bg-white shadow-[0_-20px_60px_-30px_rgba(11,13,18,0.25)] ring-1 ring-line"
+        style={{ scale, top: `${index * 16}px` }}
+        className="relative h-[calc(100svh-7rem)] max-h-[720px] w-full origin-top lg:h-[calc(100vh-9rem)] lg:max-h-[680px] overflow-hidden rounded-[24px] bg-white shadow lg:rounded-[32px]-[0_-20px_60px_-30px_rgba(11,13,18,0.25)] ring-1 ring-line"
       >
         <CardBody project={project} index={index} total={total} />
         <motion.div style={{ opacity: dim }} className="pointer-events-none absolute inset-0 bg-ink" aria-hidden="true" />
@@ -120,23 +120,15 @@ export default function Projects() {
           <p className="type-lead md:col-span-4">A few of the things we&apos;ve built with our clients. Keep scrolling.</p>
         </div>
 
-        {/* Desktop: stacking cards */}
-        <div ref={stackRef} className="relative mt-8 hidden lg:block">
+        {/* Stacking cards */}
+        <div ref={stackRef} className="relative mt-8">
           {projectsData.map((project, index) => (
             <StackCard key={project.id} project={project} index={index} total={total} progress={scrollYProgress} />
           ))}
         </div>
 
-        {/* Mobile / tablet: simple stacked cards */}
-        <div className="mt-14 space-y-6 pb-24 lg:hidden">
-          {projectsData.map((project, index) => (
-            <Reveal as="article" key={project.id} className="overflow-hidden rounded-[24px] bg-white ring-1 ring-line">
-              <CardBody project={project} index={index} total={total} />
-            </Reveal>
-          ))}
-        </div>
       </Container>
-      <div className="hidden h-24 lg:block" aria-hidden="true" />
+      <div className="h-16 lg:h-24" aria-hidden="true" />
     </Section>
   );
 }
