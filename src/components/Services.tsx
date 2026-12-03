@@ -12,8 +12,17 @@ import { cn } from "@/lib/utils";
 const pad = (n: number) => String(n).padStart(2, "0");
 
 export default function Services() {
-  const [active, setActive] = useState(0);
-  const current = capabilities[active];
+  // Which pillar is expanded (null = all closed), and which one the desktop panel shows.
+  const [active, setActive] = useState<number | null>(0);
+  const [panelIndex, setPanelIndex] = useState(0);
+  const current = capabilities[panelIndex];
+
+  const open = (i: number) => {
+    setActive(i);
+    setPanelIndex(i);
+  };
+  // Clicking the open item (its X) closes it; clicking another opens that one.
+  const toggle = (i: number) => (active === i ? setActive(null) : open(i));
 
   return (
     <Section id="services" tone="paper">
@@ -40,13 +49,21 @@ export default function Services() {
               const isActive = active === i;
               const panelId = `capability-panel-${pillar.id}`;
               return (
-                <li key={pillar.id} className="border-b border-line-strong" onMouseEnter={() => setActive(i)}>
+                <li
+                  key={pillar.id}
+                  className="border-b border-line-strong"
+                  // Mouse hover only previews the pillar in the side panel; opening/closing is click (or tap) only,
+                  // so a click never fights with a hover that already opened the item.
+                  onPointerEnter={(e) => {
+                    if (e.pointerType === "mouse") setPanelIndex(i);
+                  }}
+                >
                   <h3>
                     <button
                       type="button"
-                      onClick={() => setActive(i)}
-                      onFocus={() => setActive(i)}
+                      onClick={() => toggle(i)}
                       aria-expanded={isActive}
+                      aria-label={isActive ? `Close ${pillar.title}` : `Open ${pillar.title}`}
                       aria-controls={panelId}
                       className="group flex w-full items-center gap-6 py-7 md:py-8 text-left"
                     >
@@ -115,7 +132,7 @@ export default function Services() {
                   aria-live="polite"
                 >
                   <p className="text-[13px] tabular-nums text-white/50">
-                    {pad(active + 1)} / {pad(capabilities.length)}
+                    {pad(panelIndex + 1)} / {pad(capabilities.length)}
                   </p>
                   <p className="mt-6 text-[26px] font-medium leading-tight tracking-[-0.03em]">{current.title}</p>
                   <ul className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-white/10">
