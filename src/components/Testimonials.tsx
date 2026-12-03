@@ -1,53 +1,14 @@
-import React from "react";
-import { Quote, Activity, Sparkles, BarChart3, GraduationCap, Cookie } from "lucide-react";
+"use client";
 
-const testimonials = [
-  {
-    id: 1,
-    stat: "45s",
-    statLabel: "Checkout Speed",
-    text: "Code Loom took our vision for Malnadu Kitchen and made it real in record time. The platform handles our 1,500+ peak hour orders with absolute stability. It’s been a game-changer for our digital growth.",
-    author: "Nabin",
-    role: "Senior Staff, Malnadu Kitchen",
-    CompanyIcon: Activity,
-  },
-  {
-    id: 2,
-    stat: "94%",
-    statLabel: "AI Assessment Accuracy",
-    text: "The AI sentiment engine developed by Code Loom is incredible. It provides an empathetic first touchpoint for our patients, making them feel heard and understood before their clinical session even begins.",
-    author: "Dr. Ajay Kumar",
-    role: "Founder, Mind Matters with Ajay",
-    CompanyIcon: Sparkles,
-  },
-  {
-    id: 3,
-    stat: "+60%",
-    statLabel: "Ops Efficiency Increase",
-    text: "The new dashboard transformed how we track training projects. We now have real-time visibility into profit margins and trainer assignments across multiple cities. Truly world-class operational intelligence.",
-    author: "Srivardhan",
-    role: "Founder, EDRLEAM",
-    CompanyIcon: BarChart3,
-  },
-  {
-    id: 4,
-    stat: "+85%",
-    statLabel: "Student Engagement",
-    text: "Smart Quiz JR has completely revolutionized our assessment workflow. The AI-generated questions are academically rigorous, and the zero-latency competitive environment keeps our students fully engaged.",
-    author: "Rajendran Padmanabhan",
-    role: "Sunrise International School, Abu Dhabi",
-    CompanyIcon: GraduationCap,
-  },
-  {
-    id: 5,
-    stat: "Custom",
-    statLabel: "Orders Simplified",
-    text: "Code Loom captured the essence of Bake To Cherriish perfectly. The platform handles our complex custom cake orders seamlessly, allowing me to focus on baking rather than logistics.",
-    author: "Shravani",
-    role: "Founder & Lead Pâtissier, Bake To Cherriish",
-    CompanyIcon: Cookie,
-  }
-];
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Quotes } from "@phosphor-icons/react/dist/ssr/Quotes";
+import { Container, Eyebrow, Section } from "@/components/ui/primitives";
+import Reveal from "@/components/ui/Reveal";
+import { testimonials } from "@/data/site";
+import { cn } from "@/lib/utils";
+
+const DURATION = 8; // seconds per testimonial
 
 function initials(name: string) {
   return name
@@ -59,103 +20,117 @@ function initials(name: string) {
     .toUpperCase();
 }
 
-function TestimonialCard({ item }: { item: (typeof testimonials)[number] }) {
-  return (
-    <figure className="w-[280px] md:w-[350px] bg-white rounded-[24px] md:rounded-[32px] p-4 md:p-5 border border-black/[0.03] shadow-[0_10px_40px_rgba(0,0,0,0.03)] shrink-0 flex flex-col group hover:shadow-[0_20px_60px_rgba(0,0,0,0.06)] hover:border-black/[0.06] hover:-translate-y-1 transition-all duration-500 relative overflow-hidden">
-      {/* Subtle Internal Glow */}
-      <div className="absolute top-0 right-0 w-24 h-24 bg-zinc-50 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-
-      <div className="relative z-10">
-        <p className="text-[24px] md:text-[28px] leading-tight font-bold text-zinc-900 tracking-tighter font-heading">
-          {item.stat}
-        </p>
-        <p className="text-zinc-500 font-bold text-[10px] md:text-[11px] mt-0.5 uppercase tracking-wider">
-          {item.statLabel}
-        </p>
-      </div>
-
-      <div className="mt-5 mb-4 relative z-10">
-        <div className="w-10 h-10 rounded-xl bg-zinc-50 border border-zinc-100 flex items-center justify-center group-hover:bg-black group-hover:border-black transition-colors duration-500">
-          <Quote size={20} className="text-[#e25a48] group-hover:text-white transition-colors duration-500" />
-        </div>
-      </div>
-
-      <blockquote className="text-zinc-600 text-[14px] md:text-[15px] leading-[1.6] flex-grow font-medium relative z-10">
-        &ldquo;{item.text}&rdquo;
-      </blockquote>
-
-      <figcaption className="flex items-center justify-between mt-6 pt-5 border-t border-zinc-100 relative z-10">
-        <div className="flex items-center gap-4">
-          <div
-            aria-hidden="true"
-            className="w-10 h-10 rounded-full border-[2px] border-white shadow-md shrink-0 bg-zinc-900 text-white text-[13px] font-bold flex items-center justify-center transition-transform duration-500 group-hover:scale-110"
-          >
-            {initials(item.author)}
-          </div>
-          <div>
-            <p className="font-bold text-zinc-900 text-[15px] md:text-[16px] tracking-tight">{item.author}</p>
-            <p className="text-zinc-400 font-medium text-[12px] md:text-[13px]">{item.role}</p>
-          </div>
-        </div>
-        <div className="text-zinc-200 group-hover:text-zinc-800 transition-all duration-500 transform group-hover:rotate-12">
-          <item.CompanyIcon size={24} strokeWidth={1.5} aria-hidden="true" />
-        </div>
-      </figcaption>
-    </figure>
-  );
-}
-
 export default function Testimonials() {
+  const [index, setIndex] = useState(0);
+  const current = testimonials[index];
+  const next = () => setIndex((i) => (i + 1) % testimonials.length);
+
   return (
-    <section className="relative pt-8 pb-12 -mt-16 md:-mt-32 overflow-hidden min-h-0 flex flex-col">
-      {/* Testimonials Backdrop - Layered & Sophisticated */}
-      <div className="absolute inset-0 bg-[#fafafa] pointer-events-none -z-10" />
-      <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-zinc-200 to-transparent opacity-50" />
-
-      <style>{`
-        @keyframes scrollLeftSlow {
-          0% { transform: translateX(0%); }
-          100% { transform: translateX(-33.3333%); }
-        }
-        .animate-scroll-slow {
-          animation: scrollLeftSlow 50s linear infinite;
-        }
-        .animate-scroll-slow:hover {
-          animation-play-state: paused;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .animate-scroll-slow { animation: none; }
-        }
-      `}</style>
-
-      <div className="max-w-[1050px] mx-auto px-4 md:px-8 mb-12 relative z-10 text-center">
-        <h2 className="text-2xl md:text-3xl font-bold text-zinc-900 tracking-tight max-w-2xl mx-auto leading-[1.1]">
-          What our clients say
-          <span className="block text-zinc-400 mt-1 font-medium text-lg md:text-xl">after working with us.</span>
-        </h2>
-      </div>
-
-      {/* Marquee Viewport */}
-      <div className="relative flex items-center w-full">
-        {/* Superior Edge Masks */}
-        <div className="absolute inset-y-0 left-0 w-16 md:w-48 bg-gradient-to-r from-[#fafafa] via-[#fafafa]/80 to-transparent z-10 pointer-events-none" />
-        <div className="absolute inset-y-0 right-0 w-16 md:w-48 bg-gradient-to-l from-[#fafafa] via-[#fafafa]/80 to-transparent z-10 pointer-events-none" />
-
-        <div className="flex w-max animate-scroll-slow items-center gap-6 md:gap-8 px-4">
-          {[0, 1, 2].map((groupIndex) => (
-            // Only the first copy is exposed to assistive tech; the others exist for the seamless loop.
-            <div
-              key={`group-${groupIndex}`}
-              className="flex items-stretch gap-6 md:gap-8"
-              aria-hidden={groupIndex > 0 ? true : undefined}
-            >
-              {testimonials.map((item) => (
-                <TestimonialCard key={`${groupIndex}-${item.id}`} item={item} />
-              ))}
-            </div>
-          ))}
+    <Section id="testimonials" tone="paper">
+      <Container>
+        <div className="grid gap-10 md:grid-cols-12 md:items-end">
+          <div className="md:col-span-8">
+            <Eyebrow index="06">What clients say</Eyebrow>
+            <Reveal>
+              <h2 className="type-h2 mt-6">
+                Kind words from
+                <br />
+                <span className="text-subtle">people we&apos;ve built for.</span>
+              </h2>
+            </Reveal>
+          </div>
         </div>
-      </div>
-    </section>
+
+        <div className="pause-on-hover mt-16 md:mt-20 grid gap-8 lg:grid-cols-12 lg:gap-12">
+          {/* Client list (tabs). Horizontal scroller on small screens. */}
+          <div className="min-w-0 lg:col-span-4">
+            <div
+              role="group"
+              aria-label="Choose a client"
+              className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-2 lg:mx-0 lg:block lg:overflow-visible lg:px-0 lg:pb-0"
+            >
+              {testimonials.map((t, i) => {
+                const selected = i === index;
+                return (
+                  <button
+                    key={t.author}
+                    type="button"
+                    aria-pressed={selected}
+                    aria-controls="testimonial-panel"
+                    onClick={() => setIndex(i)}
+                    className={cn(
+                      "relative shrink-0 overflow-hidden text-left transition-colors duration-300",
+                      "rounded-full border px-4 py-2.5 lg:block lg:w-full lg:rounded-none lg:border-0 lg:border-b lg:border-line-strong lg:px-0 lg:py-5",
+                      selected ? "border-ink bg-ink text-white lg:bg-transparent lg:text-ink" : "border-line-strong text-muted hover:text-ink"
+                    )}
+                  >
+                    <span className="block whitespace-nowrap text-[15px] font-medium lg:text-[18px] lg:tracking-[-0.02em]">{t.company}</span>
+                    <span className="hidden text-[14px] text-subtle lg:mt-1 lg:block">{t.author}</span>
+                    {selected && (
+                      <span
+                        key={`timer-${index}`}
+                        aria-hidden="true"
+                        className="animate-fill-x absolute bottom-0 left-0 hidden h-[2px] w-full bg-accent lg:block"
+                        style={{ ["--fill-duration" as string]: `${DURATION}s` }}
+                        onAnimationEnd={next}
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Quote card */}
+          <div className="min-w-0 lg:col-span-8">
+            <div
+              id="testimonial-panel"
+              aria-live="polite"
+              className="relative min-h-[460px] overflow-hidden rounded-[32px] bg-ink p-8 text-white sm:p-12"
+            >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-32 -right-24 h-80 w-80 rounded-full bg-accent/25 blur-[120px]"
+              />
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.figure
+                  key={index}
+                  initial={{ opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -16 }}
+                  transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                  className="relative flex h-full flex-col"
+                >
+                  <div className="flex items-start justify-between gap-6">
+                    <div>
+                      <p className="font-medium leading-none tracking-[-0.045em] text-[clamp(2.4rem,4.2vw,3.5rem)]">{current.stat}</p>
+                      <p className="mt-3 text-[14px] text-white/55">{current.statLabel}</p>
+                    </div>
+                    <Quotes size={44} weight="duotone" className="shrink-0 text-accent" aria-hidden="true" />
+                  </div>
+
+                  <blockquote className="mt-10 text-[clamp(1.2rem,2vw,1.6rem)] font-medium leading-[1.45] tracking-[-0.015em] text-white/90">
+                    &ldquo;{current.quote}&rdquo;
+                  </blockquote>
+
+                  <figcaption className="mt-10 flex items-center gap-4 border-t border-white/10 pt-8">
+                    <span
+                      aria-hidden="true"
+                      className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-[14px] font-medium text-ink"
+                    >
+                      {initials(current.author)}
+                    </span>
+                    <span>
+                      <span className="block text-[16px] font-medium">{current.author}</span>
+                      <span className="block text-[14px] text-white/55">{current.role}</span>
+                    </span>
+                  </figcaption>
+                </motion.figure>
+              </AnimatePresence>
+            </div>
+          </div>
+        </div>
+      </Container>
+    </Section>
   );
 }
