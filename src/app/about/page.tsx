@@ -3,7 +3,7 @@ import { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: "About Us: Partners for Digital Growth",
-  description: "Learn about Code Loom's mission to bridge the gap between visionary design and scalable engineering for high-growth startups.",
+  description: "Code Loom is a software company in Bengaluru. We build websites, apps, SaaS, AI tools, automations, ERP, cloud, security and blockchain projects.",
   alternates: {
     canonical: "https://codeloom.in/about",
   },
