@@ -171,15 +171,10 @@ function ProblemItem({
     <div
       ref={ref}
       className={cn(
-        "border-t border-line-strong py-12 transition-opacity duration-500 lg:flex lg:min-h-[75vh] lg:flex-col lg:justify-center lg:py-16",
-        active ? "lg:opacity-100" : "lg:opacity-30"
+        "flex min-h-[72svh] flex-col justify-center border-t border-line-strong py-10 transition-opacity duration-500 lg:min-h-[75vh] lg:py-16",
+        active ? "opacity-100" : "opacity-30"
       )}
     >
-      {/* Mobile: each problem gets its own visual */}
-      <div className="relative mb-8 aspect-[16/10] overflow-hidden rounded-[20px] bg-white ring-1 ring-line lg:hidden">
-        <MediaView media={item.media} sizes="100vw" />
-      </div>
-
       <p className="text-[13px] tabular-nums text-subtle">Problem {pad(index + 1)}</p>
       <h3 className="mt-4 font-medium tracking-[-0.03em] text-ink text-[clamp(1.6rem,2.4vw,2.25rem)] leading-[1.1]">
         {item.title}
@@ -239,11 +234,11 @@ export default function Challenges() {
           </p>
         </div>
 
-        <div className="mt-16 md:mt-20 grid gap-12 lg:grid-cols-12 lg:gap-16">
-          {/* Sticky media panel (desktop) */}
-          <div className="hidden lg:col-span-6 lg:block">
-            <div className="sticky top-[15vh]">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] bg-ink ring-1 ring-line">
+        <div className="grid lg:mt-20 lg:grid-cols-12 lg:gap-16">
+          {/* Sticky media panel: pinned at the top on mobile, beside the list on desktop */}
+          <div className="max-lg:contents lg:col-span-6">
+            <div className="sticky top-0 z-10 -mx-5 self-start bg-paper px-5 pb-4 pt-[76px] sm:-mx-8 sm:px-8 lg:top-[15vh] lg:mx-0 lg:bg-transparent lg:p-0">
+              <div className="relative aspect-[16/10] overflow-hidden rounded-[20px] bg-ink ring-1 ring-line lg:aspect-[4/3] lg:rounded-[28px]">
                 <AnimatePresence initial={false}>
                   <motion.div
                     key={active}
@@ -253,7 +248,7 @@ export default function Challenges() {
                     transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
                     className="absolute inset-0"
                   >
-                    <MediaView media={current.media} sizes="(min-width: 1024px) 600px, 0px" />
+                    <MediaView media={current.media} sizes="(min-width: 1024px) 600px, 100vw" />
                   </motion.div>
                 </AnimatePresence>
                 {/* Caption only over photos/videos; the coded scenes carry their own story */}
@@ -269,7 +264,7 @@ export default function Challenges() {
 
               {/* Progress segments */}
               <div
-                className="mt-6 grid gap-2"
+                className="mt-3 grid gap-2 lg:mt-6"
                 style={{ gridTemplateColumns: `repeat(${problems.length}, minmax(0, 1fr))` }}
                 aria-hidden="true"
               >
