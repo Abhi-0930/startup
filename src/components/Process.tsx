@@ -1,184 +1,204 @@
 "use client";
-import React, { useRef } from "react";
-import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 
-const steps = [
+import { useRef, useState } from "react";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
+import type { Icon } from "@phosphor-icons/react";
+import { PhoneCall } from "@phosphor-icons/react/dist/ssr/PhoneCall";
+import { ClipboardText } from "@phosphor-icons/react/dist/ssr/ClipboardText";
+import { PencilRuler } from "@phosphor-icons/react/dist/ssr/PencilRuler";
+import { ChatsCircle } from "@phosphor-icons/react/dist/ssr/ChatsCircle";
+import { RocketLaunch } from "@phosphor-icons/react/dist/ssr/RocketLaunch";
+import { Container, Eyebrow, Button } from "@/components/ui/primitives";
+import Reveal from "@/components/ui/Reveal";
+import { cn } from "@/lib/utils";
+
+const steps: { title: string; description: string; outcome: string; icon: Icon }[] = [
   {
-    number: "01",
-    title: "Discovery Call",
-    description: "We get on a quick call to understand your business, your goals, and exactly what you need. No technical talk, just a simple conversation.",
+    title: "Discovery call",
+    description:
+      "We hop on a quick call to understand your business and what you need. No tech jargon, just a normal conversation.",
+    outcome: "A clear picture of what's possible",
+    icon: PhoneCall,
   },
   {
-    number: "02",
-    title: "Plan & Proposal",
-    description: "Based on what you told us, we put together a clear plan, timeline, and pricing. You know exactly what you are getting before we start anything.",
+    title: "Plan & proposal",
+    description:
+      "We send you a clear plan with a timeline and a fixed price. You'll know exactly what you're getting before any work starts.",
+    outcome: "A written plan, timeline and fixed quote",
+    icon: ClipboardText,
   },
   {
-    number: "03",
-    title: "Design & Build",
-    description: "Our team gets to work. We design and build your project while keeping you updated at every stage so there are no surprises.",
+    title: "Design & build",
+    description:
+      "We design and build it, and share progress and preview links along the way, so nothing comes as a surprise.",
+    outcome: "Preview links you can click through",
+    icon: PencilRuler,
   },
   {
-    number: "04",
-    title: "Review & Feedback",
-    description: "You review everything we have built. If anything needs to be changed or improved, we do it. Your satisfaction comes first before we move forward.",
+    title: "Review & refine",
+    description: "You go through everything and tell us what to change. We make the changes before moving on.",
+    outcome: "A version you're happy with",
+    icon: ChatsCircle,
   },
   {
-    number: "05",
     title: "Launch",
-    description: "Once you are happy with everything, we launch your project live. Everything is tested, checked, and ready to go.",
+    description: "When you're happy, we launch. Everything is tested, and we keep an eye on it after it goes live.",
+    outcome: "A live product, plus 3 months of free maintenance",
+    icon: RocketLaunch,
   },
 ];
 
-const ACCENT_COLOR = "#f04d3d"; // Vibrant Red/Orange
+const pad = (n: number) => String(n).padStart(2, "0");
 
-function StepItem({ 
-  step, 
-  index, 
-  total, 
-  scrollProgress 
-}: { 
-  step: typeof steps[0], 
-  index: number, 
-  total: number, 
-  scrollProgress: any 
-}) {
-  // Offset the thresholds so Step 01 doesn't activate at 0 progress
-  const threshold = (index + 0.5) / (total + 1);
-  const nextThreshold = (index + 1.5) / (total + 1);
-
-  // Activation mapping for colors
-  const circleBorderColor = useTransform(
-    scrollProgress,
-    [threshold - 0.1, threshold],
-    ["#e5e7eb", ACCENT_COLOR],
-    { clamp: true }
+function Heading() {
+  return (
+    <>
+      <Eyebrow index="05">How we work</Eyebrow>
+      <Reveal>
+        <h2 className="type-h2 mt-6">
+          How a project
+          <br />
+          <span className="text-subtle">works with us.</span>
+        </h2>
+      </Reveal>
+    </>
   );
+}
 
-  const circleTextColor = useTransform(
-    scrollProgress,
-    [threshold - 0.1, threshold],
-    ["#a1a1aa", "#18181b"], // Transitions to Zinc-900 (Black)
-    { clamp: true }
+/** A step's own progress bar, filled as the scroll moves through that step. */
+function StepBar({ progress, index }: { progress: MotionValue<number>; index: number }) {
+  const scaleX = useTransform(progress, (v) => Math.min(1, Math.max(0, v * steps.length - index)));
+  return (
+    <span className="absolute inset-x-0 bottom-0 h-px bg-line-strong" aria-hidden="true">
+      <motion.span className="block h-full origin-left bg-ink" style={{ scaleX }} />
+    </span>
   );
+}
 
-  // Partial line progress for this specific segment
-  const lineProgress = useTransform(
-    scrollProgress,
-    [threshold, nextThreshold],
-    ["0%", "100%"],
-    { clamp: true }
-  );
+/** Desktop: the section pins while the visitor scrolls through each step. */
+function PinnedProcess() {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  const smooth = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.3 });
+  const [active, setActive] = useState(0);
 
-  // Content card animations - also synced to the new threshold
-  const opacity = useTransform(scrollProgress, [threshold - 0.15, threshold, threshold + 0.1], [0, 1, 1]);
-  const scale = useTransform(scrollProgress, [threshold - 0.15, threshold, threshold + 0.1], [0.95, 1, 1]);
-  const x = useTransform(scrollProgress, [threshold - 0.15, threshold], [20, 0]);
+  useMotionValueEvent(scrollYProgress, "change", (v) => {
+    setActive(Math.min(steps.length - 1, Math.floor(v * steps.length)));
+  });
+
+  const step = steps[active];
+  const StepIcon = step.icon;
 
   return (
-    <div className="relative py-8 md:py-12 flex items-center">
-      {/* Path Line Segment - DOWN */}
-      {index < total && (
-        <div className="absolute top-1/2 bottom-0 left-6 md:left-8 -translate-x-1/2 w-[2px]">
-          {/* Static Background Segment */}
-          <div className="h-full w-full bg-zinc-100" />
-          {/* Active Red Segment */}
-          <motion.div 
-            style={{ height: lineProgress }}
-            className="absolute top-0 left-0 w-full bg-[#f04d3d] z-10 origin-top"
-          />
-        </div>
-      )}
+    <div ref={ref} className="relative" style={{ height: `${steps.length * 75 + 25}vh` }}>
+      <div className="sticky top-0 flex h-screen items-center">
+        <Container>
+          <div className="grid grid-cols-12 gap-16">
+            <div className="col-span-5 flex flex-col">
+              <Heading />
+              <ol className="mt-12">
+                {steps.map((s, i) => (
+                  <li key={s.title} className="relative">
+                    <div
+                      className={cn(
+                        "flex items-center gap-5 py-4 transition-colors duration-500",
+                        i === active ? "text-ink" : i < active ? "text-ink/55" : "text-ink/30"
+                      )}
+                      aria-current={i === active ? "step" : undefined}
+                    >
+                      <span className="w-6 text-[13px] tabular-nums">{pad(i + 1)}</span>
+                      <span className="text-[19px] font-medium tracking-[-0.02em]">{s.title}</span>
+                    </div>
+                    <StepBar progress={smooth} index={i} />
+                  </li>
+                ))}
+              </ol>
+              <div className="mt-10">
+                <Button href="/book">Start with a call</Button>
+              </div>
+            </div>
 
-      {/* Connectivity Fix: Ensure every step (except the first) has a top connection */}
-      {index > 0 && (
-        <div className="absolute top-0 bottom-1/2 left-6 md:left-8 -translate-x-1/2 w-[2px]">
-          <div className="h-full w-full bg-zinc-100" />
-          <motion.div 
-            initial={false}
-            style={{ 
-              height: "100%",
-              backgroundColor: ACCENT_COLOR,
-              opacity: useTransform(scrollProgress, (v: number) => v >= threshold ? 1 : 0) as any
-            }}
-            className="absolute top-0 left-0 w-full z-10"
-          />
-        </div>
-      )}
-
-      {/* Central Path Circle */}
-      <div className="absolute left-6 md:left-8 -translate-x-1/2 z-20">
-        <motion.div 
-          style={{ borderColor: circleBorderColor }}
-          className="w-10 h-10 md:w-14 md:h-14 rounded-full bg-white border-2 flex items-center justify-center shadow-sm"
-        >
-          <motion.span 
-            style={{ color: circleTextColor }}
-            className="text-base md:text-xl font-bold font-heading"
-          >
-            {step.number}
-          </motion.span>
-        </motion.div>
+            <div className="col-span-7">
+              <div className="relative h-[min(560px,70vh)] overflow-hidden rounded-[32px] bg-paper ring-1 ring-line">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-6 -top-10 select-none font-medium leading-none tracking-[-0.06em] text-ink/[0.05] text-[16rem]"
+                >
+                  {pad(active + 1)}
+                </span>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={active}
+                    initial={{ opacity: 0, y: 40 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -30 }}
+                    transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                    className="relative flex h-full flex-col p-12"
+                    aria-live="polite"
+                  >
+                    <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white ring-1 ring-line shadow-[0_10px_30px_-12px_rgba(11,13,18,0.2)]">
+                      <StepIcon size={32} weight="duotone" className="text-accent" aria-hidden="true" />
+                    </span>
+                    <p className="mt-auto text-[14px] tabular-nums text-subtle">
+                      Step {pad(active + 1)} of {pad(steps.length)}
+                    </p>
+                    <h3 className="mt-3 font-medium tracking-[-0.04em] text-ink text-[clamp(1.9rem,2.8vw,2.6rem)] leading-none">
+                      {step.title}
+                    </h3>
+                    <p className="mt-6 max-w-lg text-[18px] leading-relaxed text-muted">{step.description}</p>
+                    <p className="mt-8 inline-flex w-fit items-center gap-2.5 rounded-full bg-white px-4 py-2 text-[14px] text-ink ring-1 ring-line">
+                      <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+                      You get: {step.outcome}
+                    </p>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </div>
+          </div>
+        </Container>
       </div>
-
-      {/* Content Card */}
-      <motion.div 
-        style={{ opacity, scale, x }}
-        className="ml-16 md:ml-24 w-full"
-      >
-        <div className="p-5 md:p-6 rounded-[24px] md:rounded-[32px] bg-zinc-50 border border-zinc-100/80 shadow-sm hover:shadow-md transition-all duration-500 max-w-[380px]">
-          <h3 className="text-xl md:text-xl font-bold text-zinc-900 mb-2 md:mb-3">{step.title}</h3>
-          <p className="text-sm md:text-base text-zinc-600 leading-relaxed font-medium">{step.description}</p>
-        </div>
-      </motion.div>
     </div>
   );
 }
 
-export default function Process() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start 70%", "end 30%"],
-  });
-
+/** Mobile / tablet: a simple vertical timeline. */
+function StackedProcess() {
   return (
-    <section ref={containerRef} className="relative py-12 md:py-20 bg-white overflow-hidden -mt-40 md:-mt-64">
-      <div className="container mx-auto px-4 md:px-12 max-w-[1000px]">
-        
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-16 md:gap-20">
-          
-          {/* Left Side: Header Content (Sticky on Desktop) */}
-          <div className="md:col-span-5 h-fit md:sticky md:top-32 space-y-8">
-            <div className="flex items-center gap-3">
-              <div className="w-2 md:w-3 h-2 md:h-3 bg-[#f04d3d] rounded-[2px]" />
-              <span className="text-[10px] md:text-[12px] font-bold text-zinc-400 uppercase tracking-[0.3em]">The Workflow</span>
-            </div>
-            
-            <div className="space-y-6">
-              <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-zinc-900 leading-[1.05]">
-                How We Bring <br className="hidden md:block" />
-                <span className="text-zinc-400">Your Vision To Life.</span>
-              </h2>
-            </div>
-          </div>
+    <Container className="py-24 md:py-32">
+      <Heading />
+      <ol className="mt-12 border-t border-line-strong">
+        {steps.map((s, i) => {
+          const StepIcon = s.icon;
+          return (
+            <Reveal as="li" key={s.title} className="flex gap-5 border-b border-line-strong py-8">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-paper ring-1 ring-line">
+                <StepIcon size={24} weight="duotone" className="text-accent" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-[13px] tabular-nums text-subtle">Step {pad(i + 1)}</p>
+                <h3 className="mt-1 text-[24px] font-medium tracking-[-0.02em] text-ink">{s.title}</h3>
+                <p className="mt-2 text-[16px] leading-relaxed text-muted">{s.description}</p>
+                <p className="mt-3 text-[14px] text-ink">You get: {s.outcome}</p>
+              </div>
+            </Reveal>
+          );
+        })}
+      </ol>
+      <div className="mt-10">
+        <Button href="/book">Start with a call</Button>
+      </div>
+    </Container>
+  );
+}
 
-          {/* Right Side: Step Timeline */}
-          <div className="md:col-span-7 relative">
-            <div className="flex flex-col">
-              {steps.map((step, index) => (
-                <StepItem 
-                  key={step.number} 
-                  step={step} 
-                  index={index} 
-                  total={steps.length - 1} 
-                  scrollProgress={scrollYProgress}
-                />
-              ))}
-            </div>
-          </div>
-
-        </div>
+export default function Process() {
+  return (
+    <section id="process" className="relative scroll-mt-20 bg-surface">
+      <div className="hidden lg:block">
+        <PinnedProcess />
+      </div>
+      <div className="lg:hidden">
+        <StackedProcess />
       </div>
     </section>
   );
