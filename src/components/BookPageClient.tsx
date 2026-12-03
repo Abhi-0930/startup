@@ -1,42 +1,22 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Cal, { getCalApi } from "@calcom/embed-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Target, Zap, Clock, ClipboardList, Lightbulb, UserCheck } from "lucide-react";
+import { Check } from "lucide-react";
+import { Container } from "@/components/ui/primitives";
 
 const takeaways = [
-  {
-    icon: Target,
-    title: "Growth Roadmap",
-    desc: "A high-level strategy to scale your product or launch your new idea."
-  },
-  {
-    icon: Zap,
-    title: "Tech Stack Audit",
-    desc: "Expert feedback on your existing or proposed technology choices."
-  },
-  {
-    icon: Clock,
-    title: "Execution Timeline",
-    desc: "Precise estimates on how long your project will take to build."
-  }
+  { title: "A rough plan", desc: "A high-level plan for launching or growing your product." },
+  { title: "Tech stack review", desc: "Honest feedback on the tools you're using or thinking of using." },
+  { title: "Timeline estimate", desc: "A realistic idea of how long it will take to build." },
 ];
 
 const prerequisites = [
-  {
-    icon: Lightbulb,
-    text: "A clear core concept of the problem you are solving."
-  },
-  {
-    icon: UserCheck,
-    text: "Defined target audience and their core needs."
-  },
-  {
-    icon: ClipboardList,
-    text: "A list of current technical bottlenecks or scaling concerns."
-  }
+  "A clear idea of the problem you're solving.",
+  "Who it's for, and what they need.",
+  "Anything that's slowing you down right now.",
 ];
 
 export default function BookPageClient() {
@@ -46,140 +26,104 @@ export default function BookPageClient() {
 
   useEffect(() => {
     (async function () {
-      const cal = await getCalApi({"namespace":"30min"});
+      const cal = await getCalApi({ namespace: "30min" });
       cal("on", {
         action: "bookingSuccessful",
-        callback: (event: any) => {
-          console.log("Booking successful!", event);
-          setIsBooked(true);
-        }
+        callback: () => setIsBooked(true),
       });
     })();
   }, []);
 
   useEffect(() => {
-    let timer: NodeJS.Timeout;
-    if (isBooked && countdown > 0) {
-      timer = setInterval(() => {
-        setCountdown((prev) => prev - 1);
-      }, 1000);
-    } else if (isBooked && countdown === 0) {
+    if (!isBooked) return;
+    if (countdown === 0) {
       router.push("/");
+      return;
     }
-    return () => clearInterval(timer);
+    const timer = setTimeout(() => setCountdown((c) => c - 1), 1000);
+    return () => clearTimeout(timer);
   }, [isBooked, countdown, router]);
 
   if (isBooked) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center p-6">
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="max-w-md w-full text-center space-y-8"
+      <main className="flex flex-1 items-center justify-center bg-surface px-5 pt-32 pb-24">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          role="status"
+          className="w-full max-w-md text-center"
         >
-          <div className="w-24 h-24 bg-zinc-900 rounded-full flex items-center justify-center mx-auto shadow-2xl">
-            <CheckCircle2 size={48} className="text-white" />
-          </div>
-          <div className="space-y-4">
-            <h1 className="text-4xl font-bold text-zinc-900 tracking-tight">Booking Confirmed!</h1>
-            <p className="text-lg text-zinc-500 font-medium">
-              We've sent the details to your email. Get ready to transform your product.
-            </p>
-          </div>
-          <div className="pt-8">
-            <p className="text-sm text-zinc-400 font-bold uppercase tracking-widest">
-              Redirecting in {countdown}s...
-            </p>
-            <div className="mt-4 w-full h-1 bg-zinc-100 rounded-full overflow-hidden">
-              <motion.div 
-                initial={{ width: "100%" }}
-                animate={{ width: "0%" }}
-                transition={{ duration: 5, ease: "linear" }}
-                className="h-full bg-zinc-900"
-              />
-            </div>
-          </div>
+          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-ink text-white">
+            <Check size={28} strokeWidth={2} aria-hidden="true" />
+          </span>
+          <h1 className="type-h2 mt-8">Booking confirmed.</h1>
+          <p className="type-lead mt-4">We&apos;ve sent the details to your email. Talk soon.</p>
+          <p className="mt-10 text-[14px] text-subtle">Returning to the homepage in {countdown}s…</p>
         </motion.div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-white selection:bg-black selection:text-white pt-24 pb-12 overflow-x-hidden">
-      <div className="container mx-auto max-w-7xl relative">
-        {/* Subtle background element */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-zinc-50 rounded-full blur-[120px] opacity-50 -z-10" />
-
-        <div className="flex flex-col items-center mb-12 px-6">
-          <div className="flex flex-col items-center text-center gap-6">
-            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-100 border border-zinc-200 text-zinc-500 font-bold text-[10px] uppercase tracking-widest">
-              <Target size={12} className="text-zinc-400 font-bold" />
-              <span>Free Strategy Session</span>
+    <main className="flex-1 bg-paper">
+      <section className="pt-32 md:pt-44 pb-24 md:pb-32">
+        <Container>
+          <div className="grid gap-12 lg:grid-cols-12 lg:items-end animate-rise">
+            <div className="lg:col-span-7">
+              <p className="type-eyebrow flex items-center gap-3 text-subtle">
+                <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+                Free strategy session
+              </p>
+              <h1 className="type-display mt-8 text-[clamp(2.3rem,4.2vw,3.75rem)]">
+                Book your
+                <br />
+                <span className="text-subtle">30-minute call.</span>
+              </h1>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold text-black tracking-tight leading-[1.1]">
-              Book your <span className="italic">session.</span>
-            </h1>
-            <p className="text-md text-zinc-600 max-w-xl mx-auto leading-relaxed font-medium">
-              30 minutes dedicated to breaking down your product vision and architecting a clear path to scale.
+            <p className="type-lead lg:col-span-5">
+              A free 30-minute call to talk through your idea and work out the best way to build it.
             </p>
           </div>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 mb-16 px-4">
-          <div className="space-y-6">
-            <h3 className="text-[10px] font-bold text-black uppercase tracking-[0.2em] text-center md:text-left">What we'll achieve Together</h3>
-            <div className="space-y-6">
-              {takeaways.map((item, idx) => (
-                <div 
-                  key={idx}
-                  className="flex gap-4 items-center"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-zinc-50 flex items-center justify-center shrink-0">
-                    <item.icon size={18} className="text-zinc-900" />
-                  </div>
-                  <div className="space-y-0.5">
-                    <h4 className="font-bold text-zinc-900 text-md">{item.title}</h4>
-                    <p className="text-xs text-zinc-500 leading-relaxed font-medium">{item.desc}</p>
-                  </div>
-                </div>
-              ))}
+          <div className="mt-16 md:mt-20 grid gap-10 lg:grid-cols-12">
+            <aside className="space-y-12 lg:col-span-4">
+              <div>
+                <h2 className="type-eyebrow text-subtle">What you&apos;ll leave with</h2>
+                <ul className="mt-5 border-t border-line-strong">
+                  {takeaways.map((item) => (
+                    <li key={item.title} className="border-b border-line-strong py-5">
+                      <p className="text-[16px] font-medium text-ink">{item.title}</p>
+                      <p className="mt-1 text-[14px] leading-relaxed text-muted">{item.desc}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h2 className="type-eyebrow text-subtle">Helpful to bring</h2>
+                <ul className="mt-5 space-y-3">
+                  {prerequisites.map((text) => (
+                    <li key={text} className="flex gap-3 text-[14px] leading-relaxed text-muted">
+                      <Check size={16} strokeWidth={2} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
+                      {text}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </aside>
+
+            <div className="lg:col-span-8">
+              <div className="overflow-hidden rounded-[28px] bg-white p-2 ring-1 ring-line">
+                <Cal
+                  namespace="30min"
+                  calLink="abhishek-d7y31n/30min"
+                  style={{ width: "100%", height: "100%", minHeight: "650px" }}
+                  config={{ layout: "month_view", theme: "light" }}
+                />
+              </div>
             </div>
           </div>
-
-          <div className="p-8 rounded-[32px] bg-zinc-50 border border-zinc-100 flex flex-col justify-center relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-4 opacity-[0.02] pointer-events-none">
-              <ClipboardList size={80} />
-            </div>
-            <h3 className="text-[10px] font-bold text-black uppercase tracking-[0.2em] mb-6 relative z-10">Prerequisites</h3>
-            <div className="space-y-4 relative z-10">
-              {prerequisites.map((item, idx) => (
-                <div key={idx} className="flex items-start gap-3 group">
-                  <div className="mt-0.5">
-                    <item.icon size={16} className="text-zinc-400 group-hover:text-zinc-900 transition-colors" />
-                  </div>
-                  <p className="text-xs text-zinc-600 font-medium leading-relaxed">
-                    {item.text}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="w-full max-w-4xl mx-auto bg-white rounded-[40px] border border-zinc-100 shadow-[0_32px_80px_rgba(0,0,0,0.06)] overflow-hidden">
-          <div className="p-1 sm:p-2 min-h-[500px]">
-            <Cal 
-              namespace="30min"
-              calLink="abhishek-d7y31n/30min"
-              style={{ width: "100%", height: "100%", minHeight: "650px" }}
-              config={{
-                layout: 'month_view',
-                theme: 'light'
-              }}
-            />
-          </div>
-        </div>
-      </div>
+        </Container>
+      </section>
     </main>
   );
 }
