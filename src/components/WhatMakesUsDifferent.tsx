@@ -1,173 +1,164 @@
-"use client";
+import type { Icon } from "@phosphor-icons/react";
+import { RocketLaunch } from "@phosphor-icons/react/dist/ssr/RocketLaunch";
+import { UsersThree } from "@phosphor-icons/react/dist/ssr/UsersThree";
+import { Kanban } from "@phosphor-icons/react/dist/ssr/Kanban";
+import { ChartLineUp } from "@phosphor-icons/react/dist/ssr/ChartLineUp";
+import { Receipt } from "@phosphor-icons/react/dist/ssr/Receipt";
+import { ShieldCheck } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
+import { Container, Eyebrow, Section, TextLink } from "@/components/ui/primitives";
+import Reveal from "@/components/ui/Reveal";
+import { cn } from "@/lib/utils";
 
-import React from "react";
-import { motion } from "framer-motion";
-import Link from "next/link";
-import { ArrowRight, Zap, LayoutDashboard, Shield, Users, Clock, CreditCard } from "lucide-react";
+function IconBadge({ icon: IconComponent }: { icon: Icon }) {
+  return (
+    <span className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-b from-white/[0.12] to-white/[0.03] ring-1 ring-white/15">
+      <IconComponent size={28} weight="duotone" className="text-accent" aria-hidden="true" />
+    </span>
+  );
+}
 
-const features = [
-  {
-    title: "Launch in 30 Days",
-    description: "We don't believe in six-month cycles. We build and launch high-performance MVPs in just 30 days.",
-    icon: <Clock className="text-zinc-900" size={24} />,
-    badge: "Speed",
-    delay: 0.1
-  },
-  {
-    title: "Expert In-house Team",
-    description: "No outsourcing, no juniors. Every single member of our in-house team is a verified tech expert dedicated to your success.",
-    icon: <Users className="text-zinc-900" size={24} />,
-    badge: "Elite Squad",
-    delay: 0.2
-  },
-  {
-    title: "Separate Project CRM",
-    description: "Manage your entire project in one place. Review status, track progress, and raise inquiries through your dedicated project portal.",
-    icon: <LayoutDashboard className="text-zinc-900" size={24} />,
-    badge: "Transparency",
-    delay: 0.3
-  },
-  {
-    title: "High-End Infrastructure",
-    description: "We use elite designs involving Redis and Kafka to boost performance, eliminate latency, and make your platform ultra-fast.",
-    icon: <Zap className="text-zinc-900" size={24} />,
-    badge: "Performance",
-    delay: 0.4
-  },
-  {
-    title: "3 Months Free Maintenance",
-    description: "We don't just ship and leave. We provide 3 months of comprehensive free maintenance to ensure your product stays flawless.",
-    icon: <Shield className="text-zinc-900" size={24} />,
-    badge: "Support",
-    delay: 0.5
-  },
-  {
-    title: "Fixed & Fair Pricing",
-    description: "Clear, predefined pricing with no hidden fees or monthly surprises. You know exactly what you pay before we start writing code.",
-    icon: <CreditCard className="text-zinc-900" size={24} />,
-    badge: "Budget",
-    delay: 0.6
-  }
-];
+function Card({
+  className,
+  delay = 0,
+  children,
+}: {
+  className?: string;
+  delay?: number;
+  children: React.ReactNode;
+}) {
+  return (
+    <Reveal
+      delay={delay}
+      className={cn(
+        "group relative flex flex-col overflow-hidden rounded-[24px] bg-white/[0.035] p-8 ring-1 ring-white/10 transition-colors duration-500 hover:bg-white/[0.06] md:p-9",
+        className
+      )}
+    >
+      {children}
+    </Reveal>
+  );
+}
+
+function CardText({ title, description }: { title: string; description: string }) {
+  return (
+    <>
+      <h3 className="mt-8 text-[21px] font-medium tracking-[-0.02em] text-white">{title}</h3>
+      <p className="mt-3 max-w-md text-[15px] leading-relaxed text-white/55">{description}</p>
+    </>
+  );
+}
+
+const launchPhases = ["Plan", "Design", "Build", "Launch"];
 
 export default function WhatMakesUsDifferent() {
   return (
-    <section id="difference" className="relative py-12 md:py-20 -mt-20 md:-mt-32 bg-white overflow-hidden">
-      {/* Structural Background (Dashed Grid) */}
-      <div className="absolute inset-0 pointer-events-none">
-        {/* Horizontal Dashed Lines */}
-        <div className="absolute top-[20%] left-0 w-full border-t border-dashed border-zinc-100" />
-        <div className="absolute top-[50%] left-0 w-full border-t border-dashed border-zinc-100" />
-        <div className="absolute top-[80%] left-0 w-full border-t border-dashed border-zinc-100" />
-        
-        {/* Vertical Dashed Lines */}
-        <div className="absolute top-0 left-[15%] h-full border-l border-dashed border-zinc-100" />
-        <div className="absolute top-0 right-[15%] h-full border-r border-dashed border-zinc-100" />
-      </div>
-
-      <div className="container mx-auto px-6 max-w-[850px] relative z-10">
-        
-        {/* Header Section */}
-        <div className="max-w-4xl mb-12 md:mb-16">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-            className="flex items-center gap-3 mb-6"
-          >
-            <div className="w-2 md:w-3 h-2 md:h-3 bg-zinc-900 rounded-[2px]" />
-            <span className="text-[10px] md:text-[12px] font-bold text-zinc-400 uppercase tracking-[0.3em]">The Difference</span>
-          </motion.div>
-          
-          <motion.h2 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, delay: 0.1 }}
-            className="text-2xl md:text-4xl lg:text-4xl font-bold tracking-tight text-zinc-900 leading-[1.05]"
-          >
-            What makes us <br />
-            <span className="text-zinc-300">stand out.</span>
-          </motion.h2>
+    <Section id="difference" tone="dark" className="overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-40 right-[-10%] h-[520px] w-[520px] rounded-full bg-accent/20 blur-[160px]"
+      />
+      <Container className="relative">
+        <div className="grid gap-10 md:grid-cols-12 md:items-end">
+          <div className="md:col-span-8">
+            <Eyebrow index="04" tone="dark">The difference</Eyebrow>
+            <Reveal>
+              <h2 className="type-h2 mt-6 text-white">
+                Why people
+                <br />
+                <span className="text-white/40">work with us.</span>
+              </h2>
+            </Reveal>
+          </div>
+          <div className="md:col-span-4 md:flex md:justify-end">
+            <TextLink href="/about" tone="dark">More about us</TextLink>
+          </div>
         </div>
 
-        {/* Feature Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-zinc-100 border border-zinc-100 overflow-hidden rounded-[24px] md:rounded-[32px]">
-          {features.map((feature, index) => (
-            <motion.div 
-              key={index}
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: feature.delay }}
-              className="bg-white p-4 md:p-5 flex flex-col group hover:bg-zinc-50/50 transition-colors duration-500 relative overflow-hidden"
-            >
-              {/* Feature Icon + Badge */}
-              <div className="flex items-start justify-between mb-5">
-                <motion.div 
-                  whileHover={{ scale: 1.1, rotate: 5 }}
-                  className="w-10 h-10 md:w-12 md:h-12 rounded-lg md:rounded-xl bg-zinc-50 border border-zinc-100 flex items-center justify-center transition-all duration-500 group-hover:border-zinc-200 group-hover:shadow-sm"
-                >
-                  <div className="group-hover:scale-110 transition-transform duration-500 scale-75 md:scale-90">
-                    {feature.icon}
+        <div className="mt-16 md:mt-20 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          {/* Launch in 30 days (wide) */}
+          <Card className="md:col-span-2">
+            <div className="flex items-start justify-between gap-6">
+              <IconBadge icon={RocketLaunch} />
+              <p className="text-right font-medium leading-none tracking-[-0.04em] text-white text-[clamp(2.1rem,3.2vw,2.75rem)]">
+                30 <span className="text-white/40">days</span>
+              </p>
+            </div>
+            <CardText
+              title="Launch in about a month"
+              description="Most MVPs go live in around 30 days. No waiting six months to see something real."
+            />
+            <div className="mt-auto pt-10" aria-hidden="true">
+              <div className="grid grid-cols-4 gap-2">
+                {launchPhases.map((phase, i) => (
+                  <div key={phase}>
+                    <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+                      <div
+                        className="h-full w-full rounded-full bg-accent"
+                        style={{ opacity: 0.35 + i * 0.2 }}
+                      />
+                    </div>
+                    <p className="mt-2 text-[12px] text-white/45">{phase}</p>
                   </div>
-                </motion.div>
-                <div className="px-2.5 py-0.5 bg-zinc-100 border border-zinc-200 rounded-full">
-                  <span className="text-[9px] font-bold uppercase tracking-wider text-zinc-500">{feature.badge}</span>
+                ))}
+              </div>
+            </div>
+          </Card>
+
+          <Card delay={0.06}>
+            <IconBadge icon={UsersThree} />
+            <CardText
+              title="Expert in-house team"
+              description="We don't outsource. The people you talk to are the people building your product."
+            />
+          </Card>
+
+          <Card delay={0.12}>
+            <IconBadge icon={Kanban} />
+            <CardText
+              title="Your own project portal"
+              description="Check progress, see what's been done and raise requests whenever you like."
+            />
+          </Card>
+
+          <Card>
+            <IconBadge icon={ChartLineUp} />
+            <CardText
+              title="Built to handle growth"
+              description="We use tools like Redis and Kafka where they make sense, so your app stays quick as more people use it."
+            />
+          </Card>
+
+          <Card delay={0.06}>
+            <IconBadge icon={Receipt} />
+            <CardText
+              title="Fixed, fair pricing"
+              description="You get a fixed quote before we start. No hidden fees and no surprise invoices."
+            />
+          </Card>
+
+          {/* 3 months maintenance (wide) */}
+          <Card delay={0.12} className="md:col-span-2">
+            <div className="flex items-start justify-between gap-6">
+              <IconBadge icon={ShieldCheck} />
+              <p className="text-right font-medium leading-none tracking-[-0.04em] text-white text-[clamp(2.1rem,3.2vw,2.75rem)]">
+                3 <span className="text-white/40">months</span>
+              </p>
+            </div>
+            <CardText
+              title="Free maintenance after launch"
+              description="We don't disappear once it's live. Fixes and updates are on us for the first three months."
+            />
+            <div className="mt-auto grid grid-cols-3 gap-2 pt-10" aria-hidden="true">
+              {["Month 1", "Month 2", "Month 3"].map((m) => (
+                <div key={m} className="rounded-xl bg-white/[0.05] px-4 py-3 ring-1 ring-white/10">
+                  <p className="text-[12px] text-white/45">{m}</p>
+                  <p className="mt-1 text-[14px] text-white/85">Included</p>
                 </div>
-              </div>
-
-              {/* Content */}
-              <div className="space-y-3">
-                <h3 className="text-lg md:text-lg font-bold text-zinc-900 tracking-tight">
-                  {feature.title}
-                </h3>
-                <p className="text-zinc-500 text-[13px] md:text-sm leading-relaxed font-medium">
-                  {feature.description}
-                </p>
-              </div>
-
-              {/* Border Decorator */}
-              <div className="absolute bottom-0 left-0 w-0 h-1 bg-zinc-900 transition-all duration-500 group-hover:w-full" />
-            </motion.div>
-          ))}
+              ))}
+            </div>
+          </Card>
         </div>
-
-        {/* Bottom Call to Action */}
-        <div className="mt-12 md:mt-20 flex flex-col md:flex-row items-center justify-between gap-8">
-          <motion.div 
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 1 }}
-            className="text-lg md:text-xl text-zinc-400 font-medium max-w-xl space-y-4"
-          >
-            <p>
-              We are not just another agency. We are your dedicated tech partners, building the future of your company.
-            </p>
-            <Link href="/about" className="inline-flex items-center gap-2 text-zinc-900 font-bold hover:gap-3 transition-all border-b border-zinc-200 pb-1">
-              <span>Learn more about Code Loom</span>
-              <ArrowRight size={16} />
-            </Link>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
-            <Link href="/book" className="group flex items-center gap-4 bg-zinc-900 text-white pl-6 pr-2 py-2 rounded-full font-bold text-base hover:bg-black transition-all shadow-xl hover:shadow-2xl hover:-translate-y-1">
-              <span>Reserve Your Slot</span>
-              <div className="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center transition-all group-hover:bg-white group-hover:text-black">
-                <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-              </div>
-            </Link>
-          </motion.div>
-        </div>
-
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 }
