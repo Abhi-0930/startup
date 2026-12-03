@@ -1,67 +1,63 @@
-"use client";
+import { Container, Button, TextLink } from "@/components/ui/primitives";
+import { siteConfig } from "@/data/site";
 
-import React from "react";
-import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowRight, Sparkles, MessageSquare } from "lucide-react";
+const values = [
+  { title: "Good work over more work", desc: "We'd rather do a few projects really well than rush through lots of them." },
+  { title: "Real ownership", desc: "Everyone talks to clients and has a say in how things get built." },
+  { title: "Always learning", desc: "AI, cloud, security, new frameworks. There's always something new to pick up." },
+];
 
 export default function CareerPageClient() {
   return (
-    <main className="min-h-screen bg-[#fcfcfc] selection:bg-black selection:text-white flex items-center justify-center p-6">
-      <div className="container mx-auto max-w-7xl">
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="bg-white rounded-[32px] md:rounded-[48px] border border-zinc-100 p-6 md:p-24 shadow-sm relative overflow-hidden group"
-        >
-          {/* Decorative Sparkle */}
-          <div className="absolute top-0 right-0 p-8 md:p-12 opacity-[0.03] group-hover:opacity-[0.05] transition-opacity">
-            <Sparkles className="w-[150px] h-[150px] md:w-[300px] md:h-[300px]" strokeWidth={0.5} />
+    <main className="flex-1 bg-surface">
+      <section className="pt-32 md:pt-44 pb-24 md:pb-36">
+        <Container>
+          <div className="animate-rise">
+            <p className="type-eyebrow flex items-center gap-3 text-subtle">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+              Careers
+            </p>
+            <h1 className="type-display mt-8 max-w-4xl">
+              Careers at Code Loom.
+              <br />
+              <span className="text-subtle">Come build with us.</span>
+            </h1>
           </div>
 
-          <div className="max-w-3xl space-y-8 md:space-y-12 relative z-10 text-center md:text-left mx-auto md:mx-0">
-            <div className="space-y-4 md:space-y-6">
-              <div className="flex flex-col md:flex-row items-center md:items-baseline gap-4">
-                <h1 className="text-3xl md:text-6xl font-black tracking-tight text-zinc-900 uppercase leading-tight">
-                  Careers at <br className="hidden md:block" /> <span className="text-zinc-300">Code Loom.</span>
-                </h1>
-              </div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-100 text-zinc-500 text-[10px] md:text-[12px] font-bold uppercase tracking-widest">
-                Status: Selective
-              </div>
-            </div>
-
-            <div className="space-y-4 md:space-y-6">
-              <p className="text-lg md:text-2xl text-zinc-500 font-medium leading-relaxed">
-                We are currently at full capacity and not actively hiring for specific roles. However, we are 
-                <span className="text-black"> always</span> looking for exceptional talent to join our talent pool.
+          <div className="mt-16 grid gap-12 lg:grid-cols-12 animate-rise" style={{ animationDelay: "120ms" }}>
+            <div className="lg:col-span-6 lg:col-start-7">
+              <p className="inline-flex items-center gap-2 rounded-full bg-paper px-3.5 py-1.5 text-[13px] text-muted">
+                <span className="h-1.5 w-1.5 rounded-full bg-subtle" aria-hidden="true" />
+                No open roles right now
               </p>
-              <p className="text-base md:text-lg text-zinc-400 font-medium leading-relaxed px-2 md:px-0">
-                If you believe you can bring something extraordinary to the Code Loom mission, don't wait for a listing. 
-                Reach out and show us what you're building.
+              <p className="type-lead mt-6">
+                We&apos;re not hiring for any specific roles right now, but we always like meeting talented engineers and
+                designers.
               </p>
-            </div>
-
-            <div className="flex flex-col sm:flex-row items-center gap-5 pt-4 md:pt-8">
-              <Link 
-                href="mailto:hello@codeloom.in" 
-                className="w-full sm:w-auto flex items-center justify-center gap-4 bg-black text-white px-6 py-3.5 md:px-8 md:py-4 rounded-full font-bold text-base md:text-lg hover:bg-zinc-800 transition-all transform hover:scale-105 shadow-xl shadow-black/20"
-              >
-                <span>Spontaneous Application</span>
-                <ArrowRight className="w-4 h-4 md:w-5 md:h-5" />
-              </Link>
-              <Link 
-                href="/contact" 
-                className="w-full sm:w-auto flex items-center justify-center gap-3 text-zinc-500 hover:text-black font-bold text-sm md:text-base transition-colors"
-              >
-                <MessageSquare className="w-[18px] h-[18px] md:w-5 md:h-5" />
-                <span>Just want to chat?</span>
-              </Link>
+              <p className="mt-4 text-[16px] leading-relaxed text-muted">
+                If you think you&apos;d be a good fit, don&apos;t wait for a job post. Send us a note and show us something
+                you&apos;ve built.
+              </p>
+              <div className="mt-10 flex flex-wrap items-center gap-6">
+                <Button href={`mailto:${siteConfig.email}?subject=Job%20application%20for%20Code%20Loom`} external>
+                  Send an application
+                </Button>
+                <TextLink href="/contact">Just want to chat?</TextLink>
+              </div>
             </div>
           </div>
-        </motion.div>
-      </div>
+
+          <ul className="mt-24 md:mt-32 grid border-t border-line-strong md:grid-cols-3">
+            {values.map((v, i) => (
+              <li key={v.title} className="border-b border-line-strong py-10 md:border-b-0 md:border-r md:px-10 md:first:pl-0 md:last:border-r-0">
+                <p className="text-[13px] tabular-nums text-subtle">{String(i + 1).padStart(2, "0")}</p>
+                <h2 className="mt-6 text-[22px] font-medium tracking-[-0.02em] text-ink">{v.title}</h2>
+                <p className="mt-3 text-[15px] leading-relaxed text-muted">{v.desc}</p>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </section>
     </main>
   );
 }
