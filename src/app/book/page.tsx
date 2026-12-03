@@ -3,7 +3,7 @@ import { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: "Book a Strategy Session",
-  description: "Schedule a free 30-minute strategy session with Code Loom to architect your product roadmap and tech stack.",
+  description: "Book a free 30-minute call with Code Loom to talk through your project, tech stack and timeline.",
   alternates: {
     canonical: "https://codeloom.in/book",
   },
