@@ -1,90 +1,174 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------
+   Code Loom design tokens
+   One ink, one warm paper, one accent. Everything else is hierarchy.
+------------------------------------------------------------------- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ink: #0b0d12;
+  --ink-soft: #1b1e26;
+  --paper: #f6f5f1;
+  --surface: #ffffff;
+  --muted: #5d626d;
+  --subtle: #8c909a;
+  --line: rgba(11, 13, 18, 0.09);
+  --line-strong: rgba(11, 13, 18, 0.16);
+  --accent: #ff5c00;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: sans-serif;
-  --font-heading: var(--font-satoshi), sans-serif;
-  --font-mono: monospace;
-  --color-brand-blue: #0F172A;
-  --color-brand-orange: #F97316;
-  --color-brand-yellow: #FACC15;
-  --shadow-soft: 0 8px 30px rgb(0,0,0,0.04);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+
+  --font-sans: var(--font-satoshi), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: var(--font-satoshi), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--surface);
+  color: var(--ink);
   font-family: var(--font-sans);
+  font-feature-settings: "ss01", "kern";
+  text-rendering: optimizeLegibility;
 }
 
-.dark body {
-  background-image: radial-gradient(#374151 1px, transparent 1px);
+::selection {
+  background: var(--ink);
+  color: #fff;
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-heading);
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 
-@keyframes slideUpFade {
-  0% {
-    opacity: 0;
-    transform: translateY(12px);
+/* ------------------------------------------------------------------
+   Type scale
+------------------------------------------------------------------- */
+@layer components {
+  .type-display {
+    font-family: var(--font-heading);
+    font-weight: 500;
+    font-size: clamp(2.4rem, 5.4vw, 4.75rem);
+    line-height: 0.98;
+    letter-spacing: -0.045em;
   }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
+
+  .type-h2 {
+    font-family: var(--font-heading);
+    font-weight: 500;
+    font-size: clamp(1.85rem, 3.3vw, 3rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+
+  .type-h3 {
+    font-family: var(--font-heading);
+    font-weight: 500;
+    font-size: clamp(1.3rem, 1.9vw, 1.625rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .type-lead {
+    font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .type-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  /* Long-form text (legal pages) */
+  .prose-legal h2 {
+    font-family: var(--font-heading);
+    font-weight: 500;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-top: 3rem;
+    margin-bottom: 1rem;
+  }
+  .prose-legal p,
+  .prose-legal li {
+    color: var(--muted);
+    font-size: 1.0625rem;
+    line-height: 1.75;
+  }
+  .prose-legal p + p { margin-top: 1rem; }
+  .prose-legal ul { list-style: disc; padding-left: 1.25rem; margin-top: 1rem; }
+  .prose-legal li + li { margin-top: 0.5rem; }
+}
+
+/* ------------------------------------------------------------------
+   Motion utilities (CSS-only so above-the-fold content never waits on JS)
+------------------------------------------------------------------- */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-rise {
+  animation: rise 0.9s var(--ease-out-expo) both;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  animation: marquee 40s linear infinite;
+}
+
+/* Timer bar used by the testimonials auto-advance */
+@keyframes fill-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.animate-fill-x {
+  transform-origin: left;
+  animation: fill-x var(--fill-duration, 8s) linear forwards;
+}
+
+.pause-on-hover:hover .animate-fill-x,
+.pause-on-hover:focus-within .animate-fill-x {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-rise,
+  .animate-marquee,
+  .animate-fill-x {
+    animation: none !important;
   }
 }
 
-.animate-slide-up-fade {
-  animation: slideUpFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  opacity: 0; /* Ensures elements are hidden before animation starts */
-}
-
-@keyframes slideZoomOut {
-  0% { transform: scale(1.15); }
-  100% { transform: scale(1); }
-}
-
-.active-zoom {
-  animation: slideZoomOut 12s ease-out forwards;
-  will-change: transform;
-}
-
-@keyframes delayedReveal {
-  0% { opacity: 0; transform: translateY(6px); }
-  60% { opacity: 0; transform: translateY(6px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-
-.animate-delayed-reveal {
-  animation: delayedReveal 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  opacity: 0; /* Hidden initially while waiting for keyframe */
-}
-
-@keyframes shimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
-}
-
-.animate-shimmer {
-  animation: shimmer 1.5s infinite;
-}
-
-/* Phone Input High-Fidelity Styles */
+/* ------------------------------------------------------------------
+   Phone input (react-phone-number-input): match our field style
+------------------------------------------------------------------- */
 .custom-phone-input {
   display: flex !important;
   width: 100% !important;
@@ -92,45 +176,28 @@ h1, h2, h3, h4, h5, h6 {
 
 .custom-phone-input input {
   width: 100% !important;
-  height: 56px !important;
-  padding: 0 1rem !important;
+  height: 52px !important;
+  padding: 0 0.75rem !important;
   background-color: transparent !important;
   border: none !important;
   outline: none !important;
   font-size: 1rem !important;
-  font-weight: 500 !important; /* font-medium */
-  letter-spacing: 0.05em !important; /* tracking-wider */
-  color: #18181b !important; /* zinc-950 */
-  transition: all 0.2s !important;
-}
-
-.custom-phone-input input:focus {
-  background-color: transparent !important;
+  color: var(--ink) !important;
 }
 
 .custom-phone-input input::placeholder {
-  color: #d4d4d8 !important; /* zinc-300 */
+  color: var(--subtle) !important;
 }
 
-/* Hide default library UI since we built custom */
+/* Hide the library's country picker, we render our own */
 .custom-phone-input .PhoneInputCountry {
   display: none !important;
 }
 
-/* Custom Scrollbar for Country Dropdown */
-.scrollbar-thin::-webkit-scrollbar {
-  width: 4px;
-}
+/* Hide scrollbars on swipeable tracks (they stay scrollable) */
+.scrollbar-none { scrollbar-width: none; }
+.scrollbar-none::-webkit-scrollbar { display: none; }
 
-.scrollbar-thin::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.scrollbar-thin::-webkit-scrollbar-thumb {
-  background: #f4f4f5;
-  border-radius: 10px;
-}
-
-.scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  background: #e4e4e7;
-}
+.scrollbar-thin::-webkit-scrollbar { width: 4px; }
+.scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+.scrollbar-thin::-webkit-scrollbar-thumb { background: #e4e4e7; border-radius: 10px; }
