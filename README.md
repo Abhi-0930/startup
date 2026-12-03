@@ -1,23 +1,25 @@
 # Code Loom 🧶
 
 <div align="center">
-  <h3>From Idea to Scale. We Master our Craft.</h3>
-  <p>Code Loom is a high-performance digital agency specializing in rapid deployment of custom web, mobile, and AI solutions.</p>
+  <h3>Software of every kind, built by one team.</h3>
+  <p>Code Loom is a software company in Bengaluru. We build websites, apps, SaaS products, AI tools, automations, ERP systems, cloud setups, security and blockchain projects.</p>
 </div>
 
 ---
 
 ### 🚀 Our Mission
-At **Code Loom**, we bridge the gap between engineering excellence and high-impact business growth. We don't just build software; we build systems that establish authority and convert traffic into revenue.
+We build software that helps businesses grow, and we look after it once it's live. You work directly with the people building your product.
 
-### 🛠️ Core Services
-| Service | Description |
+### 🛠️ What We Build
+If it runs on a computer, we can build it.
+
+| Capability | Includes |
 | :--- | :--- |
-| **🌐 Web Development** | High-speed, SEO-optimized sites built for conversion and reliability. |
-| **📱 App Development** | Scalable mobile and web applications with intuitive, modern interfaces. |
-| **🤖 AI Automation** | Multi-agentic AI workflows that turn manual tasks into automated intelligence. |
-| **💡 MVP Prototyping** | Rapid execution for early-stage products to validate core ideas fast. |
-| **⚡ Performance Engineering** | Deep optimization to ensure instant load times on any device. |
+| **🌐 Product Engineering** | Websites & web apps, iOS & Android apps, SaaS platforms, MVPs, UI/UX, SEO & performance |
+| **🤖 AI & Automation** | AI applications & copilots, AI agents & chatbots, workflow automation, machine learning, data & analytics |
+| **🏢 Business Systems** | ERP, CRM & customer portals, internal tools, dashboards, integrations, legacy modernisation |
+| **☁️ Cloud, DevOps & Security** | Cloud architecture & migration, CI/CD, cybersecurity audits & hardening, monitoring, maintenance |
+| **⛓️ Blockchain & Web3** | Smart contracts, dApps, wallet & payment integrations, tokenisation, contract audits |
 
 ### 🧠 The Code Loom Difference
 - **Rapid Deployment**: We deliver in days and weeks, not months.
@@ -28,7 +30,7 @@ At **Code Loom**, we bridge the gap between engineering excellence and high-impa
 ---
 
 ### 🗓️ Get in Touch
-We're always looking for ambitious projects and founders to partner with.
+We always like hearing about new projects. Get in touch.
 
 <div align="left">
   <a href="https://codeloom.in/book">
